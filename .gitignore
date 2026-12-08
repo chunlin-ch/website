@@ -25,3 +25,4 @@ dist-ssr
 
 # Photo staging (uploaded to R2, not committed)
 photos-staging/
+.wrangler/

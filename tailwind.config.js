@@ -1,32 +1,28 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Warmer, softer dark theme
-        bg: "#18181B", // Zinc 950
-        surface: "#27272A", // Zinc 800
-        text: "#F4F4F5", // Zinc 100
-        muted: "#A1A1AA", // Zinc 400
-        border: "#3F3F46", // Zinc 700
-
-        // Natural accents
-        primary: "#2DD4BF", // Teal 400 (Research/Tech)
-        secondary: "#FB923C", // Orange 400 (Warmth/Human)
-        accent: "#8B5CF6", // Violet 500 (Creative)
+        // Refined terminal palette: near-black, one cool accent, one warm prompt colour.
+        bg: "rgb(var(--c-bg) / <alpha-value>)",
+        surface: "rgb(var(--c-surface) / <alpha-value>)",
+        raised: "rgb(var(--c-raised) / <alpha-value>)",
+        text: "rgb(var(--c-text) / <alpha-value>)",
+        muted: "rgb(var(--c-muted) / <alpha-value>)",
+        faint: "rgb(var(--c-faint) / <alpha-value>)",
+        border: "rgb(var(--c-border) / <alpha-value>)",
+        primary: "rgb(var(--c-primary) / <alpha-value>)",
+        secondary: "rgb(var(--c-secondary) / <alpha-value>)",
+        accent: "rgb(var(--c-accent) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ['"Inter"', 'sans-serif'],
-        serif: ['"Lora"', 'serif'], // For headings
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['"Inter"', '"PingFang SC"', '"Hiragino Sans GB"', '"Noto Sans SC"', '"Microsoft YaHei"', 'sans-serif'],
+        serif: ['"Lora"', '"Songti SC"', '"Noto Serif SC"', 'serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', '"PingFang SC"', '"Noto Sans SC"', 'monospace'],
       },
-      backgroundImage: {
-        'paper-texture': "url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')",
-      }
+      keyframes: { blink: { '0%,49%': { opacity: '1' }, '50%,100%': { opacity: '0' } } },
+      animation: { blink: 'blink 1.1s step-end infinite' },
     },
   },
   plugins: [],
