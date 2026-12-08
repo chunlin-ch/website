@@ -30,10 +30,19 @@ async function callTool(name: string, args: Record<string, unknown>, env: AskEnv
         name: profile.name, role: t(profile.role), affiliation: t(profile.affiliation), location: t(profile.location),
         tagline: t(profile.tagline), bio: t(profile.bio), focus: profile.focus, email: profile.email,
         research: profile.research.map((r) => ({ title: t(r.title), description: t(r.desc) })),
+        currentResearch: profile.currentResearch.map((topic) => ({
+          title: t(topic.title), description: t(topic.desc), collaboration: t(topic.collaboration),
+        })),
+        teachingResources: profile.teachingResources.map((resource) => ({
+          name: t(resource.name), url: resource.url, description: t(resource.desc),
+        })),
         links: profile.links.map((l) => l.url), site: profile.site, updated: profile.updated,
       });
     case 'list_projects':
-      return text(profile.projects.map((p) => ({ name: p.name, status: p.status, url: p.url ?? null, description: t(p.desc), share: `https://chunlin.ch/p/${p.id}` })));
+      return text(profile.projects.map((p) => ({
+        name: p.name, status: p.status, url: p.url ?? null, description: t(p.desc), share: `https://chunlin.ch/p/${p.id}`,
+        ...(p.related && { related: p.related.map((item) => ({ name: t(item.name), description: t(item.desc), url: item.url })) }),
+      })));
     case 'list_publications':
       return text({
         publications: profile.publications.map((p) => ({ year: p.year, authors: p.authors, title: p.title, venue: p.venue, doi: 'doi' in p ? p.doi : null })),

@@ -56,6 +56,11 @@ export function renderCard(lang: Lang = 'en', color = true): string {
     const name = x.name.padEnd(0);
     const url = x.url!.replace(/^https?:\/\//, '').replace(/\/$/, '');
     row(`  ${c('teal')}›${c('reset')} ${c('text')}${name}${c('reset')}${' '.repeat(Math.max(1, 30 - width(name)))}${c('muted')}${url}${c('reset')}`);
+    for (const item of x.related ?? []) {
+      const label = t(item.name);
+      const link = new URL(item.url).hostname;
+      row(`    ${c('faint')}↳${c('reset')} ${label}${' '.repeat(Math.max(1, 28 - width(label)))}${c('muted')}${link}${c('reset')}`);
+    }
   }
   row();
   row(`${c('amber')}${lang === 'zh' ? '联系' : 'contact'}${c('reset')}`);

@@ -13,7 +13,15 @@ type AskReply = { answer: string; sources: AskSource[]; mode: string };
 
 export const SECTIONS = ['research', 'projects', 'publications', 'teaching', 'log', 'contact'] as const;
 const ALIAS: Record<string, string> = { papers: 'publications', pubs: 'publications', writing: 'log', blog: 'log', now: 'log', mail: 'contact' };
-const OPEN: Partial<Record<string, string>> = { paperdaily: 'https://paperdaily.org/', blog: 'https://blog.chunlin.ch/', fieldnotes: 'https://eu.chunlin.ch/', github: githubUrl, travel: '/travel', llms: '/llms.txt', mcp: '/mcp' };
+const OPEN: Partial<Record<string, string>> = {
+  blog: 'https://blog.chunlin.ch/', github: githubUrl,
+  travel: '/travel', llms: '/llms.txt', mcp: '/mcp',
+};
+for (const project of profile.projects) {
+  if (project.url) OPEN[project.id] = project.url;
+  for (const item of project.related ?? []) OPEN[item.id] = item.url;
+}
+for (const resource of profile.teachingResources) OPEN[resource.id] = resource.url;
 const looksLikeQuestion = (s: string) => /[?？]$/.test(s) || /^(what|who|how|why|when|where|does|did|is|are|can|which|tell)\b/i.test(s) || /[\u3400-\u9fff]{4,}/.test(s);
 
 function Cited({ text, sources }: { text: string; sources: AskSource[] }) {
@@ -53,7 +61,7 @@ export default function Terminal({ open, setOpen, onBoot }: { open: boolean; set
       {([
         ['ask <question>', zh ? '问关于我的问题，答案标出处' : 'ask anything about me — cited answers'],
         ['cd <section>', 'research · projects · papers · teaching · log · contact'],
-        ['open <target>', 'paperdaily · blog · fieldnotes · github · travel'],
+        ['open <target>', 'paperdaily · read · dslab · standards · education-map · signal-lab · fourier · try · coagent · letters · blog · fieldnotes · github · travel'],
         ['globe', zh ? '字符地球：去过的地方' : 'ASCII globe of where I have been'],
         ['pitch', zh ? '上投手丘，投一个打席' : 'take the mound for one at-bat'],
         ['theme <name>', 'default · amber · green'],

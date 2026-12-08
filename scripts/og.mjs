@@ -11,13 +11,15 @@ const FONTS = [
   '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf',
   '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',
   '/System/Library/Fonts/PingFang.ttc',
+  '/System/Library/Fonts/Menlo.ttc',
+  '/System/Library/Fonts/Hiragino Sans GB.ttc',
   '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
 ].filter(existsSync);
 
 const C = { bg: '#0B0B0D', surface: '#141417', border: '#26262B', text: '#E8E8EC', muted: '#8E8E98', faint: '#5A5A63', teal: '#5EEAD4', amber: '#F5B971', violet: '#A78BFA' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const MONO = "DejaVu Sans Mono, WenQuanYi Zen Hei, PingFang SC, Noto Sans CJK SC, monospace";
-const SANS = "WenQuanYi Zen Hei, PingFang SC, Noto Sans CJK SC, DejaVu Sans, sans-serif";
+const MONO = "DejaVu Sans Mono, Menlo, WenQuanYi Zen Hei, PingFang SC, Noto Sans CJK SC, Hiragino Sans GB, monospace";
+const SANS = "WenQuanYi Zen Hei, PingFang SC, Noto Sans CJK SC, Hiragino Sans GB, DejaVu Sans, Menlo, sans-serif";
 const w = (s) => [...s].reduce((n, c) => n + (/[\u2e80-\uffff]/.test(c) ? 2 : 1), 0);
 
 function wrap(s, max) {

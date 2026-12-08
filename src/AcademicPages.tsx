@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import logo from './assets/logo.svg';
 import { publications } from './data/publications';
+import { CurrentResearch, TeachingResources } from './ProfileSections';
 
 function AcademicPage({ command, title, description, children }: {
     command: string;
@@ -46,7 +47,8 @@ export function Research() {
                     </div>
                 </dl>
             </section>
-            <section aria-labelledby="publications">
+            <CurrentResearch lang="zh" />
+            <section aria-labelledby="publications" className="mt-10">
                 <h2 id="publications" className="mb-3 text-xl font-semibold">部分已发表论文</h2>
                 <ul className="divide-y divide-border border-y border-border font-mono">
                     {publications.map((publication) => (
@@ -81,7 +83,8 @@ export function Teaching() {
                     </div>
                 </dl>
             </section>
-            <section aria-labelledby="teaching-case" className="rounded border border-border bg-surface/30 p-5 font-mono">
+            <TeachingResources lang="zh" />
+            <section aria-labelledby="teaching-case" className="mt-10 rounded border border-border bg-surface/30 p-5 font-mono">
                 <h2 id="teaching-case" className="text-xl font-semibold">用传统机房建设 AI 实验平台</h2>
                 <p className="mt-3 text-sm leading-7 text-muted">
                     如何让已有机房承担 AI 实验教学？这项实践利用现有工作站，以 Kubernetes 和 Docker 为课程提供可复用的实验环境，并按需要配置计算资源。
