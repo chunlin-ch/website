@@ -1,6 +1,7 @@
 import { Github, Mail, ArrowUpRight, Database, MapPin, Camera, CircleDot, BookOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useState, useCallback } from 'react';
+import type { KeyboardEvent } from 'react';
 import logoIcon from './assets/logo-icon.svg';
 
 const INTERESTS = [
@@ -22,26 +23,41 @@ const INTERESTS = [
     {
         label: 'History Research',
         suffix: '(Humanities)',
-        hint: '→ blog',
+        hint: '西欧现场志',
         icon: 'book' as const,
-        href: '/blog?tag=history',
-        external: false,
+        href: 'https://eu.chunlin.ch/walk/douro/',
+        external: true,
+    },
+];
+
+const PROJECTS = [
+    {
+        name: 'PaperDaily 知新',
+        status: 'live',
+        desc: '发现新论文、订阅个性化日报，从带引文的问答回到文献原文。',
+        href: 'https://paperdaily.org/',
+    },
+    {
+        name: '西欧现场志',
+        status: 'live',
+        desc: '在线书与互动地图。从杜罗河谷出发，沿一瓶波特酒追溯产地。',
+        href: 'https://eu.chunlin.ch/walk/douro/',
     },
 ];
 
 function Home() {
     const navigate = useNavigate();
     const sections = [
-        { id: 'about', label: 'About' },
-        { id: 'research', label: 'Research' },
-        { id: 'projects', label: 'Projects' },
-        { id: 'timeline', label: 'Experience' },
-        { id: 'blog', label: 'Blog', href: '/blog' }, // Added Blog link
+        { id: 'about', label: '关于' },
+        { id: 'research', label: '研究' },
+        { id: 'projects', label: '项目' },
+        { id: 'timeline', label: '经历' },
+        { id: 'blog', label: '写作', href: '/blog/' },
     ];
 
     return (
         <div className="min-h-screen bg-bg text-text font-sans selection:bg-primary selection:text-bg">
-            <div className="max-w-6xl mx-auto px-6 py-12 md:py-24 grid md:grid-cols-[300px_1fr] gap-12 lg:gap-24">
+            <div className="max-w-6xl mx-auto px-6 py-12 md:py-24 grid md:grid-cols-[300px_minmax(0,1fr)] gap-12 lg:gap-24">
 
                 {/* Left Column: Fixed Profile (Sticky on Desktop) */}
                 <header className="md:sticky md:top-24 h-fit space-y-8">
@@ -50,12 +66,11 @@ function Home() {
                             <img src={logoIcon} alt="Logo" className="w-[84px] h-[84px] ml-1" />
                         </div>
                         <div>
-                            <h1 className="text-4xl font-serif font-bold tracking-tight mb-2">Chen Chunlin</h1>
+                            <h1 className="text-4xl font-serif font-bold tracking-tight mb-2" lang="en">Chen Chunlin</h1>
                             <div className="text-lg text-secondary font-medium">陈春林</div>
                         </div>
                         <p className="text-muted leading-relaxed">
-                            Senior Experimentalist & Financial Tech Researcher. <br />
-                            Bridging Economics, Data Science, and AI.
+                            西南财经大学高级实验师
                         </p>
                         <div className="flex flex-wrap gap-2 text-sm text-primary/80">
                             <span className="flex items-center gap-1"><MapPin size={14} /> Chengdu, China</span>
@@ -63,15 +78,17 @@ function Home() {
                         </div>
                     </div>
 
-                    <nav className="hidden md:block space-y-2">
+                    <nav aria-label="主导航" className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-sm md:block md:space-y-2 md:font-sans md:text-base">
                         {sections.map((section) => (
-                            <a
-                                key={section.id}
-                                href={section.href || `#${section.id}`}
-                                className="block text-muted hover:text-primary transition-colors py-1"
-                            >
-                                {section.label}
-                            </a>
+                            section.href ? (
+                                <Link key={section.id} to={section.href} className="block text-muted hover:text-primary transition-colors py-2 md:py-1">
+                                    {section.label}
+                                </Link>
+                            ) : (
+                                <a key={section.id} href={`#${section.id}`} className="block text-muted hover:text-primary transition-colors py-2 md:py-1">
+                                    {section.label}
+                                </a>
+                            )
                         ))}
                     </nav>
 
@@ -93,13 +110,10 @@ function Home() {
                         <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; whoami</h2>
                         <div className="prose prose-invert max-w-none text-lg leading-relaxed font-serif text-text/90 space-y-4">
                             <p>
-                                <span className="font-bold text-white">Senior Experimentalist. Member of Jiusan Society.</span>
-                            </p>
-                            <p>
-                                Decrypting the intersection of <span className="text-white">Finance</span> & <span className="text-white">Technology</span>.
+                                <span className="font-bold text-white">我做科研工具和实验教学平台，也用文本与数据研究金融问题。</span>
                             </p>
                             <div className="font-mono text-sm text-muted pt-4 border-l-2 border-primary pl-4">
-                                <span className="text-secondary">Current_Focus</span> = <span className="text-primary">["AI4Science", "Legal LLMs", "Data Capsules"]</span>;
+                                <span className="text-secondary">Current_Focus</span> = <span className="text-primary">["科研工具", "金融文本", "实验教学"]</span>;
                             </div>
                         </div>
                     </section>
@@ -109,13 +123,13 @@ function Home() {
                         <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; research --list</h2>
                         <div className="grid gap-4">
                             {[
-                                { id: "01", key: "LLM_Apps", val: "AI4Science, Legal Tech, Agents Farm" },
-                                { id: "02", key: "Data_Capsules", val: "Secure data encapsulation protocols" },
-                                { id: "03", key: "FinTech_Edu", val: "Innovative teaching platforms" }
+                                { id: "01", key: "FinTech", val: "用公开文本研究金融问题" },
+                                { id: "02", key: "Research_Tools", val: "论文发现、检索与引文核查" },
+                                { id: "03", key: "AI_Labs", val: "高校实验教学与计算环境" }
                             ].map((item) => (
-                                <div key={item.id} className="group flex items-baseline gap-4 p-4 bg-surface/30 rounded border border-border/50 hover:border-primary/50 transition-colors font-mono text-sm">
-                                    <span className="text-muted/50 select-none">{item.id}</span>
-                                    <span className="text-primary font-bold min-w-[140px]">{item.key}</span>
+                                <div key={item.id} className="group flex flex-wrap items-baseline gap-x-4 gap-y-1 p-4 bg-surface/30 rounded border border-border/50 hover:border-primary/50 transition-colors font-mono text-sm">
+                                    <span className="text-muted/50 select-none" aria-hidden="true">{item.id}</span>
+                                    <span className="text-primary font-bold min-w-[118px]">{item.key}</span>
                                     <span className="text-muted group-hover:text-text transition-colors">
                                         <span className="text-muted/50 mr-2">=&gt;</span>
                                         "{item.val}"
@@ -123,35 +137,31 @@ function Home() {
                                 </div>
                             ))}
                         </div>
-
-
+                        <Link to="/research/" className="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-primary hover:underline">
+                            <span className="text-primary" aria-hidden="true">&gt;</span> 查看论文 <span aria-hidden="true">→</span>
+                        </Link>
                     </section>
 
                     {/* Projects Section */}
                     <section id="projects" className="space-y-8">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; projects --all</h2>
                             <a href="https://github.com/chunlin-ch" className="text-xs font-mono text-muted hover:text-primary flex items-center gap-1">
                                 ~/github/chunlin-ch <ArrowUpRight size={12} />
                             </a>
                         </div>
 
-                        <div className="grid md:grid-cols-2 gap-4">
-                            {[
-                                { name: "AgentOS", status: "active", desc: "Orchestration platform for AI Agents." },
-                                { name: "DSLAB", status: "stable", desc: "Digital Science Lab project." },
-                                { name: "jupyterpro", status: "public", desc: "Enhanced Jupyter environment." },
-                                { name: "website", status: "live", desc: "Personal website source." },
-                            ].map((project, i) => (
-                                <a key={i} href="https://github.com/chunlin-ch" className="block p-5 bg-surface/20 rounded border border-border hover:bg-surface hover:border-primary/30 transition-all font-mono">
-                                    <div className="flex justify-between items-center mb-3">
+                        <div className="grid sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-4">
+                            {PROJECTS.map((project) => (
+                                <a key={project.name} href={project.href} className="block p-5 bg-surface/20 rounded border border-border hover:bg-surface hover:border-primary/30 transition-all font-mono">
+                                    <div className="flex justify-between items-center gap-2 mb-3">
                                         <h3 className="font-bold text-lg text-text">{project.name}</h3>
-                                        <div className="flex items-center gap-2">
-                                            <span className={`w-2 h-2 rounded-full ${project.status === 'active' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 'bg-muted'}`}></span>
+                                        <div className="flex shrink-0 items-center gap-2">
+                                            <span className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]" aria-hidden="true"></span>
                                             <span className="text-xs text-muted uppercase">[{project.status}]</span>
                                         </div>
                                     </div>
-                                    <p className="text-xs text-muted leading-relaxed">// {project.desc}</p>
+                                    <p className="text-sm text-muted leading-relaxed">// {project.desc}</p>
                                 </a>
                             ))}
                         </div>
@@ -163,20 +173,29 @@ function Home() {
                             <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; history | tail -n 5</h2>
                             <ul className="space-y-6 font-mono text-sm">
                                 <li className="flex gap-4">
+                                    <div className="text-secondary">[2024]</div>
+                                    <div>
+                                        <p className="font-bold text-text">课程 · 云计算</p>
+                                        <p className="text-muted text-xs">计算机与人工智能学院</p>
+                                    </div>
+                                </li>
+                                <li className="flex gap-4">
                                     <div className="text-secondary">[2023]</div>
                                     <div>
-                                        <h4 className="font-bold text-text">National 1st Prize</h4>
-                                        <p className="text-muted text-xs">"Innovation, Creativity & Entrepreneurship"</p>
+                                        <p className="font-bold text-text">指导学生获全国大学生电子商务「三创赛」国赛一等奖</p>
                                     </div>
                                 </li>
                                 <li className="flex gap-4">
                                     <div className="text-secondary">[2018]</div>
                                     <div>
-                                        <h4 className="font-bold text-text">Teaching: FinTech</h4>
-                                        <p className="text-muted text-xs">Financial Institute (to 2024)</p>
+                                        <p className="font-bold text-text">课程 · 金融科技</p>
+                                        <p className="text-muted text-xs">金融学院 · 2018–2024</p>
                                     </div>
                                 </li>
                             </ul>
+                            <Link to="/teaching/" className="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-primary hover:underline">
+                                <span className="text-primary" aria-hidden="true">&gt;</span> 教学与实验平台 <span aria-hidden="true">→</span>
+                            </Link>
                         </div>
 
                         <InterestsSelector navigate={navigate} />
@@ -198,7 +217,6 @@ function Home() {
 function InterestsSelector({ navigate }: { navigate: (path: string) => void }) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [isActive, setIsActive] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
 
     const handleSelect = useCallback((index: number) => {
         const item = INTERESTS[index];
@@ -210,7 +228,7 @@ function InterestsSelector({ navigate }: { navigate: (path: string) => void }) {
     }, [navigate]);
 
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
-        if (!isActive) return;
+        if (e.target !== e.currentTarget) return;
         switch (e.key) {
             case 'ArrowUp':
                 e.preventDefault();
@@ -225,12 +243,7 @@ function InterestsSelector({ navigate }: { navigate: (path: string) => void }) {
                 handleSelect(selectedIndex);
                 break;
         }
-    }, [isActive, selectedIndex, handleSelect]);
-
-    useEffect(() => {
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [handleKeyDown]);
+    }, [selectedIndex, handleSelect]);
 
     const IconMap = { camera: Camera, baseball: CircleDot, book: BookOpen };
 
@@ -238,15 +251,16 @@ function InterestsSelector({ navigate }: { navigate: (path: string) => void }) {
         <div className="space-y-6">
             <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; cat interests.txt</h2>
             <div
-                ref={containerRef}
                 className={`font-mono text-sm bg-surface/30 p-4 rounded border transition-colors ${isActive ? 'border-primary/50' : 'border-border'}`}
                 tabIndex={0}
+                aria-label="兴趣选择器"
+                onKeyDown={handleKeyDown}
                 onFocus={() => setIsActive(true)}
                 onBlur={() => setIsActive(false)}
                 onClick={() => setIsActive(true)}
             >
                 <span className="text-secondary">user@chunlin.ch:~$</span> select hobby<br />
-                <div className="pl-2 pt-3 space-y-1">
+                <div className="pt-3 space-y-1 sm:pl-2">
                     {INTERESTS.map((item, index) => {
                         const isSelected = selectedIndex === index;
                         const IconComponent = IconMap[item.icon];
@@ -267,12 +281,12 @@ function InterestsSelector({ navigate }: { navigate: (path: string) => void }) {
                                 {/* Icon */}
                                 <IconComponent size={14} className={isSelected ? 'text-primary' : 'text-secondary'} />
                                 {/* Label */}
-                                <span>
+                                <span className="min-w-0">
                                     {index + 1}. <span className={`font-bold ${isSelected ? 'text-primary' : 'text-text'}`}>{item.label}</span>
                                     {item.suffix && <span className={isSelected ? 'text-primary/70' : 'text-muted'}> {item.suffix}</span>}
                                 </span>
                                 {/* Hint */}
-                                <span className={`text-xs ml-auto flex items-center gap-1 ${isSelected ? 'text-primary/60' : 'text-muted/30'}`}>
+                                <span className={`text-xs ml-auto shrink-0 flex items-center gap-1 ${isSelected ? 'text-primary/70' : 'text-muted/70'}`}>
                                     {item.hint}
                                     {item.external && <ArrowUpRight size={10} />}
                                 </span>
@@ -281,7 +295,7 @@ function InterestsSelector({ navigate }: { navigate: (path: string) => void }) {
                     })}
                 </div>
                 {/* Keyboard hint */}
-                <div className={`mt-3 pt-2 border-t border-border/50 text-xs transition-colors ${isActive ? 'text-muted' : 'text-muted/30'}`}>
+                <div className={`mt-3 pt-2 border-t border-border/50 text-xs transition-colors ${isActive ? 'text-muted' : 'text-muted/70'}`}>
                     <span className="text-secondary/60">hint:</span> [↑/↓ 选择 · ↵ 进入]
                     {isActive && <span className="animate-pulse text-primary ml-2">●</span>}
                 </div>
