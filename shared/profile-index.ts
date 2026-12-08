@@ -29,7 +29,24 @@ export function buildDocs(lang: Lang): Doc[] {
   });
   if (githubUrl) docs.push({ id: 'contact/github', kind: 'contact', title: 'GitHub', text: githubUrl, url: githubUrl });
   for (const r of p.research) docs.push({ id: `research/${r.id}`, kind: 'research', title: t(r.title), text: `${t(r.desc)} ${r.tags.join(', ')}`, url: at('research') });
-  for (const x of p.projects) docs.push({ id: `project/${x.id}`, kind: 'project', title: x.name, text: `${t(x.desc)} (${x.status})`, url: x.url || at('projects') });
+  for (const topic of p.currentResearch) {
+    docs.push({
+      id: `research/current/${topic.id}`,
+      kind: 'current research',
+      title: t(topic.title),
+      text: `${t(topic.desc)} ${lang === 'zh' ? '合作方向' : 'Collaboration'}: ${t(topic.collaboration)}.`,
+      url: at('current-research'),
+    });
+  }
+  for (const x of p.projects) {
+    docs.push({ id: `project/${x.id}`, kind: 'project', title: x.name, text: `${t(x.desc)} (${x.status})`, url: x.url || at('projects') });
+    for (const item of x.related ?? []) {
+      docs.push({ id: `project/${item.id}`, kind: 'project', title: t(item.name), text: t(item.desc), url: item.url });
+    }
+  }
+  for (const resource of p.teachingResources) {
+    docs.push({ id: `teaching/resource/${resource.id}`, kind: 'teaching resource', title: t(resource.name), text: t(resource.desc), url: resource.url });
+  }
   p.publications.forEach((x, i) => {
     const titleEn = 'titleEn' in x ? (x as { titleEn?: string }).titleEn ?? '' : '';
     const doi = 'doi' in x ? (x as { doi?: string }).doi : undefined;

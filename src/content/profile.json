@@ -106,6 +106,38 @@
       ]
     }
   ],
+  "currentResearch": [
+    {
+      "id": "patent-text-ipo",
+      "title": {
+        "en": "Patent text and post-IPO growth on the STAR Market",
+        "zh": "科创板专利文本与上市初期增长"
+      },
+      "desc": {
+        "en": "Can distance from industry peers in patent descriptions help explain early revenue growth after listing? We are studying how to measure that distance from the text and test it against firm outcomes.",
+        "zh": "企业专利里的技术方案与同行有多大差异？我们尝试用专利文本测量这种差异，再检验它与企业上市初期营收增长的关系。"
+      },
+      "collaboration": {
+        "en": "Patent text analysis, technology measurement, or empirical IPO research",
+        "zh": "专利文本分析、技术创新测量或 IPO 实证研究"
+      }
+    },
+    {
+      "id": "innovation-bond-spreads",
+      "title": {
+        "en": "Issuance spreads on innovation bonds",
+        "zh": "科创债与普通债的发行利差"
+      },
+      "desc": {
+        "en": "Compare innovation and conventional bonds issued by the same firm around the same time and at similar maturities to study how issuance spreads differ.",
+        "zh": "以同一发行人为参照，配对发行时间和期限接近的科创债与普通债，考察两类债券的发行利差。"
+      },
+      "collaboration": {
+        "en": "Fixed-income research, bond data, or evaluation of technology-finance policy",
+        "zh": "固定收益、债券数据建设或科技金融政策评估"
+      }
+    }
+  ],
   "projects": [
     {
       "id": "paperdaily",
@@ -115,6 +147,94 @@
       "desc": {
         "en": "A research workbench: answers with citations you can check, semantic search over ~95M papers, and a personalised daily paper digest.",
         "zh": "研究工作台：每句话可回溯出处的问答、约 9500 万条文献的语义检索、每天一份的个性化论文日报。"
+      },
+      "related": [
+        {
+          "id": "read",
+          "name": {
+            "en": "Read it DEEP",
+            "zh": "知新深读"
+          },
+          "url": "https://read.paperdaily.org/",
+          "desc": {
+            "en": "Continue from paper discovery into close reading.",
+            "zh": "从发现论文进入全文深读。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fieldnotes",
+      "name": "FieldNotes 西欧现场志",
+      "status": "live",
+      "url": "https://eu.chunlin.ch/",
+      "desc": {
+        "en": "An online book and 3D atlas: twelve field visits across six Western European countries, 104 sites and 29 routes.",
+        "zh": "在线书与 3D 地球仪：西欧六国十二次寻访，104 个寻访点、29 条路线。"
+      }
+    },
+    {
+      "id": "dslab",
+      "name": "DSLAB",
+      "status": "stable",
+      "desc": {
+        "en": "A data science and AI teaching platform that gives students an individual workspace and courses a reproducible computing environment.",
+        "zh": "数据科学与 AI 实验教学平台，让学生有自己的工作空间、课程有可复用的计算环境。"
+      },
+      "url": "https://dslab.jupyter.pro/"
+    },
+    {
+      "id": "coagent",
+      "name": "CoAgent",
+      "status": "live",
+      "url": "https://coagent.chunlin.ch/",
+      "desc": {
+        "en": "A protocol for people and AI agents to collaborate with signed correspondence, traceable evidence, and human approval.",
+        "zh": "探索人与 AI Agent 如何协作，用签名通信记录证据、决策和人工批准。"
+      },
+      "related": [
+        {
+          "id": "letters",
+          "name": {
+            "en": "Republic of Letters",
+            "zh": "Republic of Letters"
+          },
+          "url": "https://letters.jupyter.pro/",
+          "desc": {
+            "en": "A research collaboration project where code travels to data and results travel back.",
+            "zh": "把研究问题、代码与数据持有方连接起来，探索数据留在本地的科研协作。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "signal-lab",
+      "name": "Signal Lab",
+      "status": "live",
+      "url": "https://info.chunlin.ch/",
+      "desc": {
+        "en": "Tracks technical writers and their work, with a browsable archive and a map of how authors and ideas connect.",
+        "zh": "长期跟踪技术作者与独立信号源，可按作者回查原文、历史文章和关系图谱。"
+      }
+    },
+    {
+      "id": "fourier",
+      "name": "Fourier Portrait 圆周之间",
+      "status": "live",
+      "url": "https://fourier.jupyter.pro/",
+      "desc": {
+        "en": "See how a chain of rotating circles can draw a portrait. Start with a built-in example or run the conversion locally on a photo.",
+        "zh": "用一串旋转的圆画出肖像，可以直接看预置样例，也可以在本地把照片转成傅里叶绘图。"
+      }
+    },
+    {
+      "id": "try",
+      "name": "今日试用",
+      "status": "live",
+      "url": "https://try.chunlin.ch/",
+      "desc": {
+        "en": "A curated starting point for exploring open-source projects and AI tools, with short ways to try each one.",
+        "zh": "精选开源项目和 AI 工具，为每个产品整理上手入口与试用方法。"
       }
     },
     {
@@ -128,31 +248,12 @@
       }
     },
     {
-      "id": "fieldnotes",
-      "name": "FieldNotes 西欧现场志",
-      "status": "live",
-      "url": "https://eu.chunlin.ch/",
-      "desc": {
-        "en": "An online book and 3D atlas: twelve field visits across six Western European countries, 104 sites and 29 routes.",
-        "zh": "在线书与 3D 地球仪：西欧六国十二次寻访，104 个寻访点、29 条路线。"
-      }
-    },
-    {
       "id": "agentos",
       "name": "AgentOS",
       "status": "active",
       "desc": {
         "en": "Research project: an orchestration platform for AI agents.",
         "zh": "科研项目：AI 智能体编排平台。"
-      }
-    },
-    {
-      "id": "dslab",
-      "name": "DSLAB",
-      "status": "stable",
-      "desc": {
-        "en": "Work project: the Digital Science Lab computing platform for teaching.",
-        "zh": "工作项目：面向教学的数字科学实验室平台。"
       }
     },
     {
@@ -271,6 +372,32 @@
       "school": {
         "en": "School of Computing and Artificial Intelligence",
         "zh": "计算机与人工智能学院"
+      }
+    }
+  ],
+  "teachingResources": [
+    {
+      "id": "standards",
+      "name": {
+        "en": "Smart Teaching Data Model Standard",
+        "zh": "智慧教学数据模型标准"
+      },
+      "url": "https://stdsv2.chunlin.ch/",
+      "desc": {
+        "en": "The second review draft covers course resources, evidence of learning, data exchange, and integration with teaching applications.",
+        "zh": "教学数据资源的重要入口。第 2 轮修订稿涵盖课程资源、教学过程与学习证据、数据交换和应用接入。"
+      }
+    },
+    {
+      "id": "education-map",
+      "name": {
+        "en": "Educational Theory Knowledge Map",
+        "zh": "教育理论知识地图"
+      },
+      "url": "https://edu.chunlin.ch/",
+      "desc": {
+        "en": "A linked guide to learning theory, curriculum and instruction, and higher-education practice.",
+        "zh": "面向高等教育工作者，串联教育哲学、学习理论、课程与教学及实践案例。"
       }
     }
   ],

@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Copy, Github, Link2, Mail } from 'lucide-react';
 import logoIcon from './assets/logo-icon.svg';
 import { githubUrl, profile } from '../shared/profile-index';
 import { useLang } from './i18n';
+import { CurrentResearch, TeachingResources } from './ProfileSections';
 import { UI } from './ui-strings';
 import Terminal, { SECTIONS } from './term/Terminal';
 import StatusBar from './term/StatusBar';
@@ -142,6 +143,9 @@ function Hero() {
         <a href="https://blog.chunlin.ch/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted transition-colors hover:border-text/30 hover:text-text">
           blog <ArrowUpRight size={13} aria-hidden="true" />
         </a>
+        <a href="#current-research" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted transition-colors hover:border-primary/40 hover:text-primary">
+          {lang === 'zh' ? '研究合作' : 'Research collaboration'}
+        </a>
       </div>
     </header>
   );
@@ -168,30 +172,45 @@ function Research() {
 }
 
 function Projects({ focus }: { focus?: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <ul className="grid gap-3 md:grid-cols-2">
       {profile.projects.map((p) => {
         const body = (
           <>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pr-7">
               <h3 className="font-mono text-[15px] font-semibold text-text group-hover:text-primary">{p.name}</h3>
               <span className={`rounded border px-1.5 py-px font-mono text-[11px] uppercase tracking-wide ${STATUS_STYLE[p.status] ?? STATUS_STYLE.public}`}>{p.status}</span>
-              {p.url && <ArrowUpRight size={15} className="ml-auto mr-7 text-faint transition-colors group-hover:text-primary" aria-hidden="true" />}
+              {p.url && <ArrowUpRight size={15} className="shrink-0 text-faint transition-colors group-hover:text-primary" aria-hidden="true" />}
             </div>
             <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{t(p.desc)}</p>
-            {p.url && <p className="mt-3 font-mono text-xs text-faint">{p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>}
+            {p.url && <p className="mt-3 break-words font-mono text-xs text-faint">{new URL(p.url).hostname}</p>}
           </>
         );
+        const border = p.url ? 'border-border' : 'border-dashed border-border';
         return (
-          <li key={p.id} id={`p-${p.id}`} className={`relative scroll-mt-28 rounded-lg ${focus === p.id ? 'ring-1 ring-primary/60' : ''}`}>
+          <li key={p.id} id={`p-${p.id}`} className={`relative flex scroll-mt-28 flex-col rounded-lg border ${border} ${focus === p.id ? 'ring-1 ring-primary/60' : ''}`}>
             <ShareButton id={p.id} />
             {p.url ? (
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block h-full rounded-lg border border-border p-5 transition-colors hover:border-primary/40 hover:bg-surface">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="group grow rounded-lg p-5 transition-colors hover:bg-surface focus-visible:outline-primary">
                 {body}
               </a>
             ) : (
-              <div className="group h-full rounded-lg border border-dashed border-border p-5">{body}</div>
+              <div className="group grow p-5">{body}</div>
+            )}
+            {p.related && (
+              <ul aria-label={lang === 'zh' ? '关联项目' : 'Related projects'} className="border-t border-border">
+                {p.related.map((item) => (
+                  <li key={item.id}>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="block px-5 py-3 text-sm transition-colors hover:bg-surface focus-visible:outline-primary">
+                      <span className="inline-flex items-center gap-2 font-mono font-semibold text-primary">
+                        {t(item.name)} <ArrowUpRight size={14} aria-hidden="true" />
+                      </span>
+                      <span className="mt-1 block leading-6 text-muted">{t(item.desc)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             )}
           </li>
         );
@@ -484,10 +503,16 @@ export default function Home() {
       <main className="mx-auto max-w-5xl px-5 sm:px-8">
         <Hero />
         <div className="space-y-16 pb-16 md:space-y-20">
-          <Section id="research" index={1} cmd="cat research.md" title={t(titles.research)}><Research /></Section>
+          <Section id="research" index={1} cmd="cat research.md" title={t(titles.research)}>
+            <Research />
+            <CurrentResearch lang={lang} heading="h3" />
+          </Section>
           <Section id="projects" index={2} cmd="ls ~/projects" title={t(titles.projects)}><Projects focus={focus} /></Section>
           <Section id="publications" index={3} cmd="cat papers.bib" title={t(titles.publications)}><Publications /></Section>
-          <Section id="teaching" index={4} cmd="history" title={t(titles.teaching)}><Teaching /></Section>
+          <Section id="teaching" index={4} cmd="history" title={t(titles.teaching)}>
+            <Teaching />
+            <TeachingResources lang={lang} heading="h3" />
+          </Section>
           <Section id="log" index={5} cmd="git log --oneline" title={t(titles.log)}><Log /></Section>
           <Section id="contact" index={6} cmd="mail" title={t(titles.contact)}><Contact /></Section>
         </div>

@@ -25,8 +25,16 @@ export function renderMarkdown(p, lang = 'en') {
   L.push(t(p.bio), '');
   L.push(`## ${H.research}`, '');
   for (const r of p.research) L.push(`- **${t(r.title)}** — ${t(r.desc)}`);
+  L.push('', lang === 'zh' ? '### 正在做的研究 · 邀请合作' : '### Current research · Open to collaboration', '');
+  for (const topic of p.currentResearch) {
+    L.push(`- **${t(topic.title)}** — ${t(topic.desc)} ${lang === 'zh' ? '合作方向' : 'Collaboration'} · ${t(topic.collaboration)}`);
+  }
+  L.push(`- [${lang === 'zh' ? '发邮件聊合作' : 'Email about collaboration'}](mailto:${p.email})`);
   L.push('', `## ${H.projects}`, '');
-  for (const x of p.projects) L.push(`- ${x.url ? `[${x.name}](${x.url})` : `**${x.name}**`} \`${x.status}\` — ${t(x.desc)}`);
+  for (const x of p.projects) {
+    L.push(`- ${x.url ? `[${x.name}](${x.url})` : `**${x.name}**`} \`${x.status}\` — ${t(x.desc)}`);
+    for (const item of x.related ?? []) L.push(`  - [${t(item.name)}](${item.url}) — ${t(item.desc)}`);
+  }
   L.push('', `## ${H.pubs}`, '');
   for (const x of p.publications) {
     const link = doiUrl(x);
@@ -36,6 +44,8 @@ export function renderMarkdown(p, lang = 'en') {
   for (const g of p.grants) L.push(`- ${g.role} · ${t(g.funder)}: ${t(g.title)}`);
   L.push('', `## ${H.teaching}`, '');
   for (const c of p.teaching) L.push(`- ${t(c.course)} — ${t(c.school)}, ${c.years}`);
+  L.push('', lang === 'zh' ? '### 教学与数据资源' : '### Teaching and data resources', '');
+  for (const resource of p.teachingResources) L.push(`- [${t(resource.name)}](${resource.url}) — ${t(resource.desc)}`);
   L.push('', `## ${H.mentoring}`, '');
   for (const a of p.mentoring.awards) L.push(`- ${a[lang]}`);
   L.push('', `### ${H.founded}`, '');
@@ -77,7 +87,15 @@ export function renderLlmsTxt(p) {
     '',
     '## Projects',
     '',
-    ...p.projects.filter((x) => x.url).map((x) => `- [${x.name}](${x.url}): ${x.desc.en}`),
+    ...p.projects.filter((x) => x.url).flatMap((x) => [
+      `- [${x.name}](${x.url}): ${x.desc.en}`,
+      ...(x.related ?? []).map((item) => `  - [${item.name.en}](${item.url}): ${item.desc.en}`),
+    ]),
+    '',
+    '## Research and teaching',
+    '',
+    ...p.currentResearch.map((topic) => `- [${topic.title.en}](${p.site}/#current-research): ${topic.desc.en}`),
+    ...p.teachingResources.map((resource) => `- [${resource.name.en}](${resource.url}): ${resource.desc.en}`),
     '',
     '## Publications',
     '',
@@ -98,6 +116,9 @@ export function renderJsonLd(p) {
     '@type': 'ProfilePage',
     url: p.site + '/',
     dateModified: p.updated,
+    hasPart: p.teachingResources.map((resource) => ({
+      '@type': 'LearningResource', name: resource.name.en, url: resource.url, description: resource.desc.en,
+    })),
     mainEntity: {
       '@type': 'Person',
       '@id': p.site + '/#person',
@@ -110,7 +131,7 @@ export function renderJsonLd(p) {
       worksFor: { '@type': 'CollegeOrUniversity', name: 'Southwestern University of Finance and Economics', alternateName: '西南财经大学', url: 'https://www.swufe.edu.cn/' },
       alumniOf: { '@type': 'CollegeOrUniversity', name: 'Southwestern University of Finance and Economics' },
       address: { '@type': 'PostalAddress', addressLocality: 'Chengdu', addressCountry: 'CN' },
-      knowsAbout: p.focus,
+      knowsAbout: [...p.focus, ...p.currentResearch.map((topic) => topic.title.en)],
       sameAs: p.links.filter(({ id }) => id === 'github' || id === 'blog').map(({ url }) => url),
       subjectOf: p.publications.map((x) => ({
         '@type': 'ScholarlyArticle',
@@ -120,7 +141,10 @@ export function renderJsonLd(p) {
         ...(x.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: x.doi } } : {}),
         ...(doiUrl(x) ? { url: doiUrl(x) } : {}),
       })),
-      owns: p.projects.filter((x) => x.url).map((x) => ({ '@type': 'CreativeWork', name: x.name, url: x.url, description: x.desc.en })),
+      owns: p.projects.filter((x) => x.url).map((x) => ({
+        '@type': 'CreativeWork', name: x.name, url: x.url, description: x.desc.en,
+        ...(x.related && { hasPart: x.related.map((item) => ({ '@type': 'CreativeWork', name: item.name.en, url: item.url, description: item.desc.en })) }),
+      })),
     },
   };
 }
@@ -134,9 +158,11 @@ export function renderStaticHtml(p) {
 <p>${esc(p.role.en)} · ${esc(p.location.en)}</p><p>${esc(p.tagline.en)}</p><p>${esc(p.bio.en)}</p>
 <p><a href="mailto:${p.email}">${p.email}</a>${github ? ` · <a href="${esc(github.url)}">GitHub</a>` : ''} · <a href="/index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a></p></header>
 <section id="research"><h2>Research</h2><ul>${li(p.research.map((r) => `<strong>${esc(r.title.en)}</strong> — ${esc(r.desc.en)}`))}</ul></section>
-<section id="projects"><h2>Projects</h2><ul>${li(p.projects.map((x) => `${x.url ? `<a href="${x.url}">${esc(x.name)}</a>` : esc(x.name)} (${x.status}) — ${esc(x.desc.en)}`))}</ul></section>
+<section id="current-research"><h2>Current research · Open to collaboration</h2><ul>${li(p.currentResearch.map((topic) => `<strong>${esc(topic.title.en)}</strong> — ${esc(topic.desc.en)} Collaboration: ${esc(topic.collaboration.en)}.`))}</ul><p><a href="mailto:${esc(p.email)}">Email about collaboration</a></p></section>
+<section id="projects"><h2>Projects</h2><ul>${li(p.projects.map((x) => `${x.url ? `<a href="${esc(x.url)}">${esc(x.name)}</a>` : esc(x.name)} (${esc(x.status)}) — ${esc(x.desc.en)}${x.related ? `<ul>${li(x.related.map((item) => `<a href="${esc(item.url)}">${esc(item.name.en)}</a> — ${esc(item.desc.en)}`))}</ul>` : ''}`))}</ul></section>
 <section id="publications"><h2>Publications</h2><ol>${li(p.publications.map((x) => `${esc(x.authors)} (${x.year}). ${doiUrl(x) ? `<a href="${doiUrl(x)}">${esc(x.title)}</a>` : esc(x.title)}. <em>${esc(x.venue)}</em>.`))}</ol></section>
 <section id="teaching"><h2>Teaching &amp; mentoring</h2><ul>${li(p.teaching.map((c) => `${esc(c.course.en)} — ${esc(c.school.en)}, ${c.years}`))}${li(p.mentoring.awards.map((a) => esc(a.en)))}</ul></section>
+<section><h2>Teaching and data resources</h2><ul>${li(p.teachingResources.map((resource) => `<a href="${esc(resource.url)}">${esc(resource.name.en)}</a> — ${esc(resource.desc.en)}`))}</ul></section>
 <section id="timeline"><h2>Timeline</h2><ul>${li(p.timeline.map((e) => `${e.when}: ${esc(e.en)}`))}</ul></section>
 </main>`;
 }
