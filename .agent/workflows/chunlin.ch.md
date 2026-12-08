@@ -17,6 +17,15 @@ description: chunlin.ch 项目的完整开发、部署、内容管理操作指�
 
 ---
 
+## 内容与 Agent 友好（2026-12 改版）
+
+- **首页所有内容只改一处**：`src/content/profile.json`（中英双语字段 `{en, zh}`）。界面文案在 `src/ui-strings.ts`。
+- 构建时 `vite.config.ts` 里的 `agentFriendly` 插件（逻辑在 `scripts/agent-content.mjs`）会从同一份 JSON 生成：
+  - `index.html` 内的静态语义 HTML（不跑 JS 也能读全）和 schema.org JSON-LD
+  - `/llms.txt`、`/index.md`、`/zh/index.md`、`/profile.json`、`/robots.txt`、`/sitemap.xml`
+- 语言：默认英文；右上角 EN/中 切换，记在 localStorage；`?lang=zh` 可直达中文。
+- 快捷键：`/` 打开命令行（help、cd、open、lang、mail），数字 1–6 跳到各节。
+
 ## 技术栈
 
 | 层级 | 技术 | 说明 |
@@ -73,14 +82,15 @@ chunlin.ch/
 
 ```
 颜色:
-  bg:        #18181B  (Zinc 950 - 背景)
-  surface:   #27272A  (Zinc 800 - 卡片/面板)
-  text:      #F4F4F5  (Zinc 100 - 正文)
-  muted:     #A1A1AA  (Zinc 400 - 次要文字)
-  border:    #3F3F46  (Zinc 700 - 边框)
-  primary:   #2DD4BF  (Teal 400 - 主强调色/科技感)
-  secondary: #FB923C  (Orange 400 - 暖色/人文)
-  accent:    #8B5CF6  (Violet 500 - 创意)
+  bg:        #0B0B0D  (背景)
+  surface:   #141417  (卡片/悬停)
+  raised:    #1B1B1F  (浮层，如命令行)
+  text:      #E8E8EC  (正文)
+  muted:     #8E8E98  (次要文字)
+  faint:     #5A5A63  (序号、提示)
+  border:    #26262B  (边框)
+  primary:   #5EEAD4  (唯一冷色强调：链接、状态)
+  secondary: #F5B971  (暖色：提示符 $、年份)
 
 字体:
   sans:  Inter       (正文)

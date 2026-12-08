@@ -1,293 +1,483 @@
-import { Github, Mail, ArrowUpRight, Database, MapPin, Camera, CircleDot, BookOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useState, useEffect, useCallback, useRef } from 'react';
-import logoIcon from './assets/logo-icon.svg';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Check, Copy, Github, Mail } from 'lucide-react';
+import profile from './content/profile.json';
+import { useLang } from './i18n';
+import { UI } from './ui-strings';
 
-const INTERESTS = [
-    {
-        label: 'Travel & Photography',
-        hint: '→ gallery',
-        icon: 'camera' as const,
-        href: '/travel',
-        external: false,
-    },
-    {
-        label: 'Baseball',
-        suffix: '(Pitcher)',
-        hint: '小红书',
-        icon: 'baseball' as const,
-        href: 'https://www.xiaohongshu.com/user/profile/62d1a1da000000001501fd57',
-        external: true,
-    },
-    {
-        label: 'History Research',
-        suffix: '(Humanities)',
-        hint: '→ blog',
-        icon: 'book' as const,
-        href: '/blog?tag=history',
-        external: false,
-    },
-];
+type SectionId = 'research' | 'projects' | 'publications' | 'teaching' | 'writing' | 'contact';
+const SECTIONS: SectionId[] = ['research', 'projects', 'publications', 'teaching', 'writing', 'contact'];
 
-function Home() {
-    const navigate = useNavigate();
-    const sections = [
-        { id: 'about', label: 'About' },
-        { id: 'research', label: 'Research' },
-        { id: 'projects', label: 'Projects' },
-        { id: 'timeline', label: 'Experience' },
-        { id: 'blog', label: 'Blog', href: '/blog' }, // Added Blog link
-    ];
+const STATUS_STYLE: Record<string, string> = {
+  live: 'text-primary border-primary/30 bg-primary/5',
+  daily: 'text-primary border-primary/30 bg-primary/5',
+  active: 'text-secondary border-secondary/30 bg-secondary/5',
+  stable: 'text-muted border-border',
+  public: 'text-muted border-border',
+};
 
-    return (
-        <div className="min-h-screen bg-bg text-text font-sans selection:bg-primary selection:text-bg">
-            <div className="max-w-6xl mx-auto px-6 py-12 md:py-24 grid md:grid-cols-[300px_1fr] gap-12 lg:gap-24">
+const isExternal = (url: string) => /^https?:|^mailto:/.test(url);
+const doiUrl = (p: { url?: string; doi?: string }) => p.url || (p.doi ? `https://doi.org/${p.doi}` : '');
 
-                {/* Left Column: Fixed Profile (Sticky on Desktop) */}
-                <header className="md:sticky md:top-24 h-fit space-y-8">
-                    <div className="space-y-4">
-                        <div className="w-24 h-24 rounded-full bg-surface/50 border border-border flex items-center justify-center text-3xl font-serif text-primary shadow-lg shadow-black/20">
-                            <img src={logoIcon} alt="Logo" className="w-[84px] h-[84px] ml-1" />
-                        </div>
-                        <div>
-                            <h1 className="text-4xl font-serif font-bold tracking-tight mb-2">Chen Chunlin</h1>
-                            <div className="text-lg text-secondary font-medium">陈春林</div>
-                        </div>
-                        <p className="text-muted leading-relaxed">
-                            Senior Experimentalist & Financial Tech Researcher. <br />
-                            Bridging Economics, Data Science, and AI.
-                        </p>
-                        <div className="flex flex-wrap gap-2 text-sm text-primary/80">
-                            <span className="flex items-center gap-1"><MapPin size={14} /> Chengdu, China</span>
-                            <span className="flex items-center gap-1"><Database size={14} /> Jiusan Society</span>
-                        </div>
-                    </div>
+/* ───────────────────────── layout primitives ───────────────────────── */
 
-                    <nav className="hidden md:block space-y-2">
-                        {sections.map((section) => (
-                            <a
-                                key={section.id}
-                                href={section.href || `#${section.id}`}
-                                className="block text-muted hover:text-primary transition-colors py-1"
-                            >
-                                {section.label}
-                            </a>
-                        ))}
-                    </nav>
-
-                    <div className="flex gap-4 pt-4 border-t border-border">
-                        <a href="https://github.com/chunlin-ch" className="text-muted hover:text-white transition-colors" aria-label="GitHub">
-                            <Github size={20} />
-                        </a>
-                        <a href="mailto:hi@chunlin.ch" className="text-muted hover:text-white transition-colors" aria-label="Email">
-                            <Mail size={20} />
-                        </a>
-                    </div>
-                </header>
-
-                {/* Right Column: Scrollable Content */}
-                <main className="space-y-24">
-
-                    {/* About Section */}
-                    <section id="about" className="space-y-6">
-                        <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; whoami</h2>
-                        <div className="prose prose-invert max-w-none text-lg leading-relaxed font-serif text-text/90 space-y-4">
-                            <p>
-                                <span className="font-bold text-white">Senior Experimentalist. Member of Jiusan Society.</span>
-                            </p>
-                            <p>
-                                Decrypting the intersection of <span className="text-white">Finance</span> & <span className="text-white">Technology</span>.
-                            </p>
-                            <div className="font-mono text-sm text-muted pt-4 border-l-2 border-primary pl-4">
-                                <span className="text-secondary">Current_Focus</span> = <span className="text-primary">["AI4Science", "Legal LLMs", "Data Capsules"]</span>;
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Research Section */}
-                    <section id="research" className="space-y-8">
-                        <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; research --list</h2>
-                        <div className="grid gap-4">
-                            {[
-                                { id: "01", key: "LLM_Apps", val: "AI4Science, Legal Tech, Agents Farm" },
-                                { id: "02", key: "Data_Capsules", val: "Secure data encapsulation protocols" },
-                                { id: "03", key: "FinTech_Edu", val: "Innovative teaching platforms" }
-                            ].map((item) => (
-                                <div key={item.id} className="group flex items-baseline gap-4 p-4 bg-surface/30 rounded border border-border/50 hover:border-primary/50 transition-colors font-mono text-sm">
-                                    <span className="text-muted/50 select-none">{item.id}</span>
-                                    <span className="text-primary font-bold min-w-[140px]">{item.key}</span>
-                                    <span className="text-muted group-hover:text-text transition-colors">
-                                        <span className="text-muted/50 mr-2">=&gt;</span>
-                                        "{item.val}"
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-
-
-                    </section>
-
-                    {/* Projects Section */}
-                    <section id="projects" className="space-y-8">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; projects --all</h2>
-                            <a href="https://github.com/chunlin-ch" className="text-xs font-mono text-muted hover:text-primary flex items-center gap-1">
-                                ~/github/chunlin-ch <ArrowUpRight size={12} />
-                            </a>
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-4">
-                            {[
-                                { name: "AgentOS", status: "active", desc: "Orchestration platform for AI Agents." },
-                                { name: "DSLAB", status: "stable", desc: "Digital Science Lab project." },
-                                { name: "jupyterpro", status: "public", desc: "Enhanced Jupyter environment." },
-                                { name: "website", status: "live", desc: "Personal website source." },
-                            ].map((project, i) => (
-                                <a key={i} href="https://github.com/chunlin-ch" className="block p-5 bg-surface/20 rounded border border-border hover:bg-surface hover:border-primary/30 transition-all font-mono">
-                                    <div className="flex justify-between items-center mb-3">
-                                        <h3 className="font-bold text-lg text-text">{project.name}</h3>
-                                        <div className="flex items-center gap-2">
-                                            <span className={`w-2 h-2 rounded-full ${project.status === 'active' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 'bg-muted'}`}></span>
-                                            <span className="text-xs text-muted uppercase">[{project.status}]</span>
-                                        </div>
-                                    </div>
-                                    <p className="text-xs text-muted leading-relaxed">// {project.desc}</p>
-                                </a>
-                            ))}
-                        </div>
-                    </section>
-
-                    {/* Experience / Hobbies */}
-                    <section id="timeline" className="space-y-12">
-                        <div className="space-y-6">
-                            <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; history | tail -n 5</h2>
-                            <ul className="space-y-6 font-mono text-sm">
-                                <li className="flex gap-4">
-                                    <div className="text-secondary">[2023]</div>
-                                    <div>
-                                        <h4 className="font-bold text-text">National 1st Prize</h4>
-                                        <p className="text-muted text-xs">"Innovation, Creativity & Entrepreneurship"</p>
-                                    </div>
-                                </li>
-                                <li className="flex gap-4">
-                                    <div className="text-secondary">[2018]</div>
-                                    <div>
-                                        <h4 className="font-bold text-text">Teaching: FinTech</h4>
-                                        <p className="text-muted text-xs">Financial Institute (to 2024)</p>
-                                    </div>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <InterestsSelector navigate={navigate} />
-                    </section>
-
-                    <footer className="pt-24 pb-12 text-sm text-muted border-t border-border">
-                        <p>
-                            © {new Date().getFullYear()} Chen Chunlin. <br />
-                            Built with React, Tailwind & Cloudflare.
-                        </p>
-                    </footer>
-                </main>
-            </div>
-        </div>
-    );
+function Section({ id, index, cmd, title, children }: { id: string; index: number; cmd: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border-t border-border pt-10 md:pt-14">
+      <div className="mb-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono">
+        <span className="text-xs text-faint tabular-nums" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+        <h2 id={`${id}-h`} className="text-lg font-semibold tracking-tight text-text">{title}</h2>
+        <span className="ml-auto text-xs text-faint" aria-hidden="true">
+          <span className="text-secondary/80">$</span> {cmd}
+        </span>
+      </div>
+      {children}
+    </section>
+  );
 }
 
-// Terminal-style keyboard selector for interests
-function InterestsSelector({ navigate }: { navigate: (path: string) => void }) {
-    const [selectedIndex, setSelectedIndex] = useState(0);
-    const [isActive, setIsActive] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const handleSelect = useCallback((index: number) => {
-        const item = INTERESTS[index];
-        if (item.external) {
-            window.open(item.href, '_blank', 'noopener,noreferrer');
-        } else {
-            navigate(item.href);
-        }
-    }, [navigate]);
-
-    const handleKeyDown = useCallback((e: KeyboardEvent) => {
-        if (!isActive) return;
-        switch (e.key) {
-            case 'ArrowUp':
-                e.preventDefault();
-                setSelectedIndex(prev => (prev - 1 + INTERESTS.length) % INTERESTS.length);
-                break;
-            case 'ArrowDown':
-                e.preventDefault();
-                setSelectedIndex(prev => (prev + 1) % INTERESTS.length);
-                break;
-            case 'Enter':
-                e.preventDefault();
-                handleSelect(selectedIndex);
-                break;
-        }
-    }, [isActive, selectedIndex, handleSelect]);
-
-    useEffect(() => {
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [handleKeyDown]);
-
-    const IconMap = { camera: Camera, baseball: CircleDot, book: BookOpen };
-
+function SmartLink({ href, className, children, label }: { href: string; className?: string; children: ReactNode; label?: string }) {
+  if (isExternal(href)) {
     return (
-        <div className="space-y-6">
-            <h2 className="text-xs font-bold tracking-widest text-primary uppercase font-mono">&gt; cat interests.txt</h2>
-            <div
-                ref={containerRef}
-                className={`font-mono text-sm bg-surface/30 p-4 rounded border transition-colors ${isActive ? 'border-primary/50' : 'border-border'}`}
-                tabIndex={0}
-                onFocus={() => setIsActive(true)}
-                onBlur={() => setIsActive(false)}
-                onClick={() => setIsActive(true)}
-            >
-                <span className="text-secondary">user@chunlin.ch:~$</span> select hobby<br />
-                <div className="pl-2 pt-3 space-y-1">
-                    {INTERESTS.map((item, index) => {
-                        const isSelected = selectedIndex === index;
-                        const IconComponent = IconMap[item.icon];
-                        return (
-                            <button
-                                key={index}
-                                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded transition-all text-left cursor-pointer ${isSelected
-                                    ? 'bg-primary/10 text-primary'
-                                    : 'text-muted hover:text-text hover:bg-white/5'
-                                    }`}
-                                onMouseEnter={() => setSelectedIndex(index)}
-                                onClick={(e) => { e.stopPropagation(); handleSelect(index); }}
-                            >
-                                {/* Cursor */}
-                                <span className={`w-4 text-primary font-bold ${isSelected ? 'opacity-100' : 'opacity-0'}`}>
-                                    ❯
-                                </span>
-                                {/* Icon */}
-                                <IconComponent size={14} className={isSelected ? 'text-primary' : 'text-secondary'} />
-                                {/* Label */}
-                                <span>
-                                    {index + 1}. <span className={`font-bold ${isSelected ? 'text-primary' : 'text-text'}`}>{item.label}</span>
-                                    {item.suffix && <span className={isSelected ? 'text-primary/70' : 'text-muted'}> {item.suffix}</span>}
-                                </span>
-                                {/* Hint */}
-                                <span className={`text-xs ml-auto flex items-center gap-1 ${isSelected ? 'text-primary/60' : 'text-muted/30'}`}>
-                                    {item.hint}
-                                    {item.external && <ArrowUpRight size={10} />}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-                {/* Keyboard hint */}
-                <div className={`mt-3 pt-2 border-t border-border/50 text-xs transition-colors ${isActive ? 'text-muted' : 'text-muted/30'}`}>
-                    <span className="text-secondary/60">hint:</span> [↑/↓ 选择 · ↵ 进入]
-                    {isActive && <span className="animate-pulse text-primary ml-2">●</span>}
-                </div>
-            </div>
-        </div>
+      <a href={href} className={className} aria-label={label} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        {children}
+      </a>
     );
+  }
+  return <Link to={href} className={className} aria-label={label}>{children}</Link>;
 }
 
-export default Home;
+/* ───────────────────────── top bar ───────────────────────── */
+
+function TopBar({ onCommand }: { onCommand: () => void }) {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div className="sticky top-0 z-30 border-b border-border/70 bg-bg/80 backdrop-blur-md">
+      <div className="mx-auto flex h-12 max-w-5xl items-center gap-6 px-5 font-mono text-[13px] sm:px-8">
+        <a href="#top" className="shrink-0 text-text hover:text-primary">
+          <span className="text-secondary">~</span>/chunlin.ch<span className="ml-0.5 inline-block h-[14px] w-[7px] translate-y-[2px] animate-blink bg-primary" aria-hidden="true" />
+        </a>
+        <nav aria-label="Sections" className="hidden flex-1 items-center gap-5 md:flex">
+          {SECTIONS.map((s, i) => (
+            <a key={s} href={`#${s}`} className="text-muted transition-colors hover:text-primary">
+              <span className="text-faint">{i + 1}</span> {t(UI.nav[s])}
+            </a>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-3">
+          <button
+            onClick={onCommand}
+            className="hidden rounded border border-border px-2 py-0.5 text-xs text-muted transition-colors hover:border-primary/50 hover:text-primary sm:block"
+            aria-label="Open command line"
+          >
+            /
+          </button>
+          <div role="group" aria-label="Language" className="flex overflow-hidden rounded border border-border text-xs">
+            {(['en', 'zh'] as const).map((l) => (
+              <button
+                key={l}
+                onClick={() => setLang(l)}
+                aria-pressed={lang === l}
+                className={`px-2 py-0.5 transition-colors ${lang === l ? 'bg-primary/10 text-primary' : 'text-muted hover:text-text'}`}
+              >
+                {l === 'en' ? 'EN' : '中'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────────────── hero ───────────────────────── */
+
+function Hero() {
+  const { t, lang } = useLang();
+  return (
+    <header id="top" className="pb-14 pt-14 md:pb-20 md:pt-24">
+      <p className="mb-6 font-mono text-[13px] text-muted">
+        <span className="text-secondary">chunlin@ch</span>
+        <span className="text-faint">:</span>
+        <span className="text-primary">~</span>
+        <span className="text-faint">$</span> whoami
+      </p>
+      <h1 className="font-mono text-4xl font-semibold leading-[1.1] tracking-tight text-text sm:text-6xl">
+        {lang === 'zh' ? profile.name.zh : profile.name.en}
+        <span className="ml-3 align-middle text-2xl font-normal text-faint sm:ml-4 sm:text-4xl" lang={lang === 'zh' ? 'en' : 'zh-CN'}>
+          {lang === 'zh' ? profile.name.en : profile.name.zh}
+        </span>
+      </h1>
+      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text/90 sm:text-xl">{t(profile.tagline)}</p>
+      <p className="mt-4 max-w-2xl leading-relaxed text-muted">{t(profile.bio)}</p>
+
+      <dl className="mt-8 grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 font-mono text-[13px]">
+        <dt className="text-faint">role</dt>
+        <dd className="text-text/90">{t(profile.role)}</dd>
+        <dt className="text-faint">based</dt>
+        <dd className="text-text/90">{t(profile.location)}</dd>
+        <dt className="text-faint">focus</dt>
+        <dd className="text-primary">{profile.focus.slice(0, 5).join(' · ')}</dd>
+      </dl>
+
+      <div className="mt-9 flex flex-wrap gap-3 font-mono text-[13px]">
+        <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded border border-primary/40 bg-primary/10 px-3 py-1.5 text-primary transition-colors hover:bg-primary/20">
+          <Mail size={14} aria-hidden="true" /> {profile.email}
+        </a>
+        <a href="https://github.com/chunlin-ch" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted transition-colors hover:border-text/30 hover:text-text">
+          <Github size={14} aria-hidden="true" /> chunlin-ch
+        </a>
+        <a href="https://blog.chunlin.ch/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted transition-colors hover:border-text/30 hover:text-text">
+          blog <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      </div>
+    </header>
+  );
+}
+
+/* ───────────────────────── sections ───────────────────────── */
+
+function Research() {
+  const { t } = useLang();
+  return (
+    <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
+      {profile.research.map((r, i) => (
+        <article key={r.id} className="flex flex-col bg-bg p-5 transition-colors hover:bg-surface md:p-6">
+          <p className="font-mono text-xs text-faint">0{i + 1}</p>
+          <h3 className="mt-3 font-mono text-[15px] font-semibold text-text">{t(r.title)}</h3>
+          <p className="mt-3 flex-1 text-[15px] leading-relaxed text-muted">{t(r.desc)}</p>
+          <p className="mt-5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-primary/80">
+            {r.tags.map((tag) => <span key={tag}>#{tag.replace(/\s+/g, '_')}</span>)}
+          </p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function Projects() {
+  const { t } = useLang();
+  return (
+    <ul className="grid gap-3 md:grid-cols-2">
+      {profile.projects.map((p) => {
+        const body = (
+          <>
+            <div className="flex items-center gap-3">
+              <h3 className="font-mono text-[15px] font-semibold text-text group-hover:text-primary">{p.name}</h3>
+              <span className={`rounded border px-1.5 py-px font-mono text-[11px] uppercase tracking-wide ${STATUS_STYLE[p.status] ?? STATUS_STYLE.public}`}>{p.status}</span>
+              {p.url && <ArrowUpRight size={15} className="ml-auto text-faint transition-colors group-hover:text-primary" aria-hidden="true" />}
+            </div>
+            <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{t(p.desc)}</p>
+            {p.url && <p className="mt-3 font-mono text-xs text-faint">{p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>}
+          </>
+        );
+        return (
+          <li key={p.id}>
+            {p.url ? (
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block h-full rounded-lg border border-border p-5 transition-colors hover:border-primary/40 hover:bg-surface">
+                {body}
+              </a>
+            ) : (
+              <div className="group h-full rounded-lg border border-dashed border-border p-5">{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function CiteButton({ text }: { text: string }) {
+  const { t } = useLang();
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      onClick={() => {
+        navigator.clipboard?.writeText(text).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1500);
+        });
+      }}
+      className="inline-flex items-center gap-1 text-faint transition-colors hover:text-primary"
+    >
+      {done ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />} {done ? t(UI.copied) : t(UI.cite)}
+    </button>
+  );
+}
+
+function Publications() {
+  const { t, lang } = useLang();
+  return (
+    <>
+      <ol className="divide-y divide-border border-y border-border">
+        {profile.publications.map((p, i) => {
+          const href = doiUrl(p);
+          const citation = `${p.authors} (${p.year}). ${p.title}. ${p.venue}.${p.doi ? ` https://doi.org/${p.doi}` : ''}`;
+          return (
+            <li key={p.title} className="grid grid-cols-[2.5rem_1fr] gap-x-2 py-5 sm:grid-cols-[3.5rem_1fr]">
+              <span className="pt-0.5 font-mono text-xs text-faint tabular-nums">[{i + 1}]</span>
+              <div>
+                <p className="font-medium leading-snug text-text" lang={p.lang === 'zh' ? 'zh-CN' : 'en'}>
+                  {href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="decoration-primary/40 underline-offset-4 hover:text-primary hover:underline">{p.title}</a>
+                  ) : p.title}
+                </p>
+                {'titleEn' in p && p.titleEn && <p className="mt-1 text-sm text-muted" lang="en">{p.titleEn}</p>}
+                <p className="mt-1.5 text-sm text-muted">{p.authors} · <span className="italic">{p.venue}</span></p>
+                <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
+                  <span className="text-secondary/90">{p.year}</span>
+                  {p.doi && <span className="text-faint">doi:{p.doi}</span>}
+                  <CiteButton text={citation} />
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <h3 className="mb-4 mt-12 font-mono text-sm font-semibold text-text">{t(UI.heading.grants)}</h3>
+      <ul className="space-y-3">
+        {profile.grants.map((g) => (
+          <li key={g.title.en} className="grid grid-cols-[3.5rem_1fr] gap-x-2 text-[15px]">
+            <span className={`pt-0.5 font-mono text-xs ${g.role === 'PI' ? 'text-primary' : 'text-faint'}`}>{lang === 'zh' ? (g.role === 'PI' ? '主持' : '参研') : g.role}</span>
+            <span>
+              <span className="text-text/90">{t(g.title)}</span>
+              <span className="block text-sm text-muted">{t(g.funder)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Teaching() {
+  const { t, lang } = useLang();
+  return (
+    <div className="grid gap-10 md:grid-cols-2 md:gap-12">
+      <div>
+        <h3 className="mb-4 font-mono text-sm font-semibold text-text">{t(UI.heading.courses)}</h3>
+        <ul className="space-y-3">
+          {profile.teaching.map((c) => (
+            <li key={c.course.en} className="text-[15px]">
+              <span className="text-text/90">{t(c.course)}</span>
+              <span className="block text-sm text-muted">{t(c.school)} · <span className="font-mono text-xs">{c.years}</span></span>
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="mb-4 mt-10 font-mono text-sm font-semibold text-text">{t(UI.heading.founded)}</h3>
+        <ul className="space-y-2 text-[15px] text-muted">
+          {profile.mentoring.founded.map((f) => (
+            <li key={f.en} className="flex gap-3"><span className="font-mono text-primary/70" aria-hidden="true">›</span>{f[lang]}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 className="mb-4 font-mono text-sm font-semibold text-text">{t(UI.heading.awards)}</h3>
+        <ul className="space-y-2.5 text-[15px]">
+          {profile.mentoring.awards.map((a) => (
+            <li key={a.en} className="flex gap-3">
+              <span className={`mt-[3px] shrink-0 font-mono text-[11px] uppercase ${a.level === 'national' ? 'text-secondary' : 'text-faint'}`}>
+                {a.level === 'national' ? (lang === 'zh' ? '国家' : 'nat') : (lang === 'zh' ? '省级' : 'prov')}
+              </span>
+              <span className="text-muted">{a[lang]}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="mb-4 mt-10 font-mono text-sm font-semibold text-text">{t(UI.heading.timeline)}</h3>
+        <ul className="space-y-2.5 text-[15px]">
+          {profile.timeline.map((e) => (
+            <li key={e.when} className="grid grid-cols-[6.5rem_1fr] gap-x-3">
+              <span className="font-mono text-xs leading-6 text-secondary/90">{e.when}</span>
+              <span className="text-muted">{e[lang]}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Writing() {
+  const { t } = useLang();
+  const navigate = useNavigate();
+  return (
+    <>
+      <ul className="divide-y divide-border border-y border-border">
+        {profile.writing.map((w) => (
+          <li key={w.url}>
+            <a href={w.url} target="_blank" rel="noopener noreferrer" className="group grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[6.5rem_1fr_auto]">
+              <span className="font-mono text-xs leading-6 text-faint tabular-nums">{w.date}</span>
+              <span className="leading-6 text-text/90 group-hover:text-primary" lang="zh-CN">{w.title}</span>
+              <span className="font-mono text-xs leading-6 text-muted">{t(w.track)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px]">
+        <a href="https://blog.chunlin.ch/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+          {t(UI.allPosts)} <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+        <button onClick={() => navigate('/blog')} className="text-muted hover:text-text">{t(UI.archive)} →</button>
+      </div>
+
+      <h3 className="mb-4 mt-12 font-mono text-sm font-semibold text-text">{t(UI.heading.interests)}</h3>
+      <ul className="grid gap-2 sm:grid-cols-3">
+        {profile.interests.map((i) => (
+          <li key={i.id}>
+            <SmartLink href={i.url} className="group flex items-center justify-between rounded border border-border px-4 py-3 text-[15px] transition-colors hover:border-primary/40 hover:bg-surface">
+              <span className="text-text/90 group-hover:text-primary">{t(i.label)}</span>
+              <span className="font-mono text-[11px] text-faint">{i.hint}</span>
+            </SmartLink>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Contact() {
+  const { t } = useLang();
+  return (
+    <div className="rounded-lg border border-border bg-surface/60 p-6 font-mono text-[13px] md:p-8">
+      <p className="text-muted"><span className="text-secondary">$</span> mail -s "hello" {profile.email}</p>
+      <p className="mt-4 max-w-xl font-sans text-[15px] leading-relaxed text-text/90">{t(UI.contactLine)}</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded border border-primary/40 bg-primary/10 px-3 py-1.5 text-primary hover:bg-primary/20">
+          <Mail size={14} aria-hidden="true" /> {profile.email}
+        </a>
+        <a href="https://github.com/chunlin-ch" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted hover:text-text">
+          <Github size={14} aria-hidden="true" /> github.com/chunlin-ch
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────────────── command line ───────────────────────── */
+
+function CommandLine({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
+  const { setLang, lang } = useLang();
+  const navigate = useNavigate();
+  const [value, setValue] = useState('');
+  const [out, setOut] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) setTimeout(() => input.current?.focus(), 0);
+  }, [open]);
+  const hint = lang === 'zh' ? '输入 help 查看命令' : 'type help for commands';
+
+  const run = useCallback((raw: string) => {
+    const [cmd, ...args] = raw.trim().toLowerCase().split(/\s+/);
+    const arg = args.join(' ');
+    const jump = (id: string) => { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); setOpen(false); };
+    const alias: Record<string, string> = { papers: 'publications', pubs: 'publications', blog: 'writing', mail: 'contact' };
+    if (!cmd) return;
+    if (cmd === 'help' || cmd === 'ls') {
+      setOut('cd <research|projects|papers|teaching|writing|contact> · open <paperdaily|blog|fieldnotes|github> · lang <en|zh> · mail · llms · top');
+    } else if (cmd === 'cd' || SECTIONS.includes(cmd as SectionId) || alias[cmd]) {
+      const target = cmd === 'cd' ? (alias[arg] ?? arg) : (alias[cmd] ?? cmd);
+      if (target === 'contact' && cmd === 'mail') { window.location.href = `mailto:${profile.email}`; setOpen(false); return; }
+      if (SECTIONS.includes(target as SectionId)) jump(target); else setOut(`cd: no such section: ${arg}`);
+    } else if (cmd === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' }); setOpen(false);
+    } else if (cmd === 'lang') {
+      if (arg === 'en' || arg === 'zh') { setLang(arg); setOpen(false); } else setOut('lang: en | zh');
+    } else if (cmd === 'open') {
+      const urls: Record<string, string> = { paperdaily: 'https://paperdaily.org/', blog: 'https://blog.chunlin.ch/', fieldnotes: 'https://eu.chunlin.ch/', github: 'https://github.com/chunlin-ch', travel: '/travel' };
+      const u = urls[arg];
+      if (!u) setOut(`open: unknown target: ${arg}`);
+      else if (u.startsWith('/')) { navigate(u); setOpen(false); }
+      else { window.open(u, '_blank', 'noopener,noreferrer'); setOpen(false); }
+    } else if (cmd === 'llms' || cmd === 'cat') {
+      window.open('/llms.txt', '_blank'); setOpen(false);
+    } else if (cmd === 'sudo') {
+      setOut('nice try.');
+    } else {
+      setOut(`command not found: ${cmd}`);
+    }
+  }, [navigate, setLang, setOpen]);
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/30 bg-raised/95 backdrop-blur-md" role="dialog" aria-label="Command line">
+      <form
+        className="mx-auto max-w-5xl px-5 py-3 font-mono text-[13px] sm:px-8"
+        onSubmit={(e) => { e.preventDefault(); run(value); setValue(''); }}
+      >
+        <p className="mb-1.5 truncate text-xs text-muted">{out || hint}</p>
+        <label className="flex items-center gap-2">
+          <span className="text-secondary">chunlin@ch:~$</span>
+          <input
+            ref={input}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+            onBlur={() => setTimeout(() => setOpen(false), 150)}
+            className="flex-1 bg-transparent text-text caret-primary outline-none placeholder:text-faint"
+            placeholder="help"
+            aria-label="Command"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <span className="text-[11px] text-faint">esc</span>
+        </label>
+      </form>
+    </div>
+  );
+}
+
+/* ───────────────────────── page ───────────────────────── */
+
+export default function Home() {
+  const { t } = useLang();
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('input, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '/' || e.key === ':') { e.preventDefault(); setCmdOpen(true); }
+      const n = Number(e.key);
+      if (n >= 1 && n <= SECTIONS.length) document.getElementById(SECTIONS[n - 1])?.scrollIntoView({ behavior: 'smooth' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const titles = UI.heading;
+  return (
+    <div className="min-h-screen bg-bg text-text selection:bg-primary/30 selection:text-text">
+      <a href="#research" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-14 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-1 focus:text-bg">Skip to content</a>
+      <TopBar onCommand={() => setCmdOpen(true)} />
+      <main className="mx-auto max-w-5xl px-5 sm:px-8">
+        <Hero />
+        <div className="space-y-16 pb-16 md:space-y-20">
+          <Section id="research" index={1} cmd="cat research.md" title={t(titles.research)}><Research /></Section>
+          <Section id="projects" index={2} cmd="ls ~/projects" title={t(titles.projects)}><Projects /></Section>
+          <Section id="publications" index={3} cmd="cat papers.bib" title={t(titles.publications)}><Publications /></Section>
+          <Section id="teaching" index={4} cmd="history" title={t(titles.teaching)}><Teaching /></Section>
+          <Section id="writing" index={5} cmd="tail -n 3 ~/blog" title={t(titles.writing)}><Writing /></Section>
+          <Section id="contact" index={6} cmd="mail" title={t(titles.contact)}><Contact /></Section>
+        </div>
+      </main>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 font-mono text-xs text-faint sm:px-8 md:flex-row md:items-center">
+          <p className="whitespace-nowrap">© {new Date().getFullYear()} {profile.name.en} · {t(UI.updated)} {profile.updated}</p>
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            <span className="text-muted">{t(UI.agents)}:</span>
+            <a href="/llms.txt" className="hover:text-primary">/llms.txt</a>
+            <a href="/index.md" className="hover:text-primary">/index.md</a>
+            <a href="/zh/index.md" className="hover:text-primary">/zh/index.md</a>
+            <a href="/profile.json" className="hover:text-primary">/profile.json</a>
+          </p>
+          <p className="hidden whitespace-nowrap md:ml-auto md:block">{t(UI.keys)}</p>
+        </div>
+      </footer>
+      <CommandLine open={cmdOpen} setOpen={setCmdOpen} />
+    </div>
+  );
+}

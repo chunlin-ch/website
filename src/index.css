@@ -11,6 +11,19 @@
   /* Smooth scrolling for anchor links */
   html {
     scroll-behavior: smooth;
+    background: #0B0B0D;
+    color-scheme: dark;
+  }
+
+  :focus-visible {
+    outline: 2px solid #5EEAD4;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 }
 
@@ -29,8 +42,8 @@
 
 /* Leaflet popup overrides for dark theme */
 .leaflet-popup-content-wrapper {
-  background: #18181B !important;
-  border: 1px solid #3F3F46 !important;
+  background: #141417 !important;
+  border: 1px solid #26262B !important;
   border-radius: 0.5rem !important;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
   padding: 0 !important;
@@ -41,8 +54,8 @@
 }
 
 .leaflet-popup-tip {
-  background: #18181B !important;
-  border: 1px solid #3F3F46 !important;
+  background: #141417 !important;
+  border: 1px solid #26262B !important;
 }
 
 .leaflet-popup-close-button {
@@ -52,7 +65,7 @@
 }
 
 .leaflet-popup-close-button:hover {
-  color: #2DD4BF !important;
+  color: #5EEAD4 !important;
 }
 
 /* Anti-download: disable image selection globally in gallery */

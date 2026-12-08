@@ -1,0 +1,183 @@
+{
+  "site": "https://chunlin.ch",
+  "updated": "2026-12-08",
+  "name": { "en": "Chen Chunlin", "zh": "陈春林" },
+  "handle": "chunlin",
+  "role": { "en": "Senior Experimentalist, Southwestern University of Finance and Economics", "zh": "西南财经大学 高级实验师" },
+  "tagline": {
+    "en": "I build AI research tools and teaching labs, and study how large language models change finance, law and education.",
+    "zh": "做 AI 科研工具和实验教学平台，研究大模型如何改变金融、法律与教育。"
+  },
+  "bio": {
+    "en": "Since 2006 I have worked at the Economics & Management Experimental Teaching Center of SWUFE in Chengdu, where I design computing environments for teaching and research. I trained in economics (B.Econ.) and financial engineering project management (MEM), and I am a member of the Jiusan Society.",
+    "zh": "2006 年起在西南财经大学经济管理实验教学中心工作，负责教学与科研用的计算环境。经济学本科、金融工程项目管理（MEM）硕士，九三学社社员。"
+  },
+  "location": { "en": "Chengdu, China", "zh": "中国 · 成都" },
+  "affiliation": { "en": "SWUFE · Economics & Management Experimental Teaching Center", "zh": "西南财经大学 · 经济管理实验教学中心" },
+  "email": "hi@chunlin.ch",
+  "links": [
+    { "id": "email", "label": "Email", "url": "mailto:hi@chunlin.ch" },
+    { "id": "github", "label": "GitHub", "url": "https://github.com/chunlin-ch" },
+    { "id": "blog", "label": "Paper explainers", "url": "https://blog.chunlin.ch/" },
+    { "id": "rss", "label": "RSS", "url": "https://blog.chunlin.ch/rss.xml" }
+  ],
+  "focus": ["LLM applications", "AI4Science", "Legal LLMs", "Agents Farm", "Data Capsules", "FinTech education"],
+  "research": [
+    {
+      "id": "llm-apps",
+      "title": { "en": "LLM applications", "zh": "大语言模型应用" },
+      "desc": {
+        "en": "Putting language models to work where errors are costly: legal reasoning, AI for Science, and \"Agents Farm\", a setup for running and evaluating many cooperating agents.",
+        "zh": "把大模型用到出错代价高的地方：法律推理、AI for Science，以及让多个智能体协作运行、可评估的 Agents Farm。"
+      },
+      "tags": ["Legal LLMs", "AI4Science", "Agents Farm"]
+    },
+    {
+      "id": "data-capsules",
+      "title": { "en": "Data Capsules", "zh": "数据胶囊" },
+      "desc": {
+        "en": "Encapsulating sensitive data so it can be computed on and audited without being handed over: a practical path to data security governance in the LLM era.",
+        "zh": "把敏感数据封装起来，可计算、可审计、不外泄，探索大模型时代金融数据安全治理的落地办法。"
+      },
+      "tags": ["Data security", "Governance"]
+    },
+    {
+      "id": "fintech-edu",
+      "title": { "en": "FinTech & AI teaching labs", "zh": "金融科技与 AI 实验教学" },
+      "desc": {
+        "en": "Turning ordinary university computer rooms into AI labs with Kubernetes, Jupyter and GPU virtualization, and building cross-disciplinary learning platforms for finance and economics.",
+        "zh": "用 Kubernetes、Jupyter 和 GPU 虚拟化把传统机房改造成 AI 实验平台，搭建财经学科融合学习平台。"
+      },
+      "tags": ["Jupyter", "vGPU", "K8s"]
+    }
+  ],
+  "projects": [
+    {
+      "id": "paperdaily",
+      "name": "PaperDaily 知新",
+      "status": "live",
+      "url": "https://paperdaily.org/",
+      "desc": {
+        "en": "A research workbench: answers with citations you can check, semantic search over ~95M papers, and a personalised daily paper digest.",
+        "zh": "研究工作台：每句话可回溯出处的问答、约 9500 万条文献的语义检索、每天一份的个性化论文日报。"
+      }
+    },
+    {
+      "id": "explainers",
+      "name": "Paper Explainers 论文科普",
+      "status": "daily",
+      "url": "https://blog.chunlin.ch/",
+      "desc": {
+        "en": "A daily explainer drawn from new papers, on LLMs & agents and higher education. Every post links back to its sources.",
+        "zh": "每天从新论文里讲点值得懂的，两条主线：LLM 与智能体、高等教育。每篇都可溯源到原文。"
+      }
+    },
+    {
+      "id": "fieldnotes",
+      "name": "FieldNotes 西欧现场志",
+      "status": "live",
+      "url": "https://eu.chunlin.ch/",
+      "desc": {
+        "en": "An online book and 3D atlas: twelve field visits across six Western European countries, 104 sites and 29 routes.",
+        "zh": "在线书与 3D 地球仪：西欧六国十二次寻访，104 个寻访点、29 条路线。"
+      }
+    },
+    {
+      "id": "agentos",
+      "name": "AgentOS",
+      "status": "active",
+      "desc": { "en": "Research project: an orchestration platform for AI agents.", "zh": "科研项目：AI 智能体编排平台。" }
+    },
+    {
+      "id": "dslab",
+      "name": "DSLAB",
+      "status": "stable",
+      "desc": { "en": "Work project: the Digital Science Lab computing platform for teaching.", "zh": "工作项目：面向教学的数字科学实验室平台。" }
+    },
+    {
+      "id": "jupyterpro",
+      "name": "jupyterpro",
+      "status": "public",
+      "desc": { "en": "An enhanced Jupyter environment for classes and research.", "zh": "面向课堂和科研的增强版 Jupyter 环境。" }
+    }
+  ],
+  "publications": [
+    {
+      "year": 2023,
+      "authors": "陈春林, 曹旭斌",
+      "title": "基于传统机房构建AI实验平台的实践研究",
+      "titleEn": "A Practical Study of Building AI Experiment Platform Based on Traditional Computer Room",
+      "venue": "实验科学与技术 (Experiment Science and Technology), 21(4): 141–144",
+      "doi": "10.12179/1672-4550.20220515",
+      "url": "https://www.sy.uestc.edu.cn/article/doi/10.12179/1672-4550.20220515",
+      "lang": "zh"
+    },
+    {
+      "year": 2023,
+      "authors": "Chunlin Chen",
+      "title": "GPU Virtualization on Enhancing AI Teaching Environments",
+      "venue": "Journal of Research in Science and Engineering, 5(7): 51–54",
+      "doi": "10.53469/jrse.2023.05(07).13",
+      "url": "https://doi.org/10.53469/jrse.2023.05(07).13",
+      "lang": "en"
+    },
+    {
+      "year": 2023,
+      "authors": "Chunlin Chen",
+      "title": "An In-Depth Exploration of Jupyter's Software Ecosystem and Its Impact on Pedagogy and Scientific Research",
+      "venue": "World Journal of Innovation and Modern Technology, 6(2)",
+      "lang": "en"
+    },
+    {
+      "year": 2022,
+      "authors": "Chunlin Chen",
+      "title": "A Practical Study on Building a Distributed Artificial Intelligence Experimental Teaching Platform Based on Traditional Laboratories",
+      "venue": "Frontiers in Educational Research, 5(12): 87–91",
+      "doi": "10.25236/FER.2022.051216",
+      "url": "https://francis-press.com/papers/7393",
+      "lang": "en"
+    }
+  ],
+  "grants": [
+    { "role": "PI", "funder": { "en": "China Association of Higher Education", "zh": "中国高等教育学会" }, "title": { "en": "Experimental-teaching innovation on an integrated learning platform for finance and economics disciplines", "zh": "财经学科融合学习平台的实验教学创新研究" } },
+    { "role": "PI", "funder": { "en": "MOE University–Industry Innovation Fund", "zh": "教育部高校产学研创新基金" }, "title": { "en": "Financial data security governance in the era of large models", "zh": "大模型时代的金融数据安全治理研究" } },
+    { "role": "PI", "funder": { "en": "MOE Industry–University Collaborative Education Program", "zh": "教育部产学合作协同育人项目" }, "title": { "en": "Designing a FinTech lab on AWS", "zh": "基于AWS平台的金融科技综合实验室设计" } },
+    { "role": "Co-I", "funder": { "en": "MOE Industry–University Collaborative Education Program", "zh": "教育部产学合作协同育人项目" }, "title": { "en": "Teaching with Jupyter in the New Finance context", "zh": "新财经背景下JUPYTER教学探讨" } },
+    { "role": "Co-I", "funder": { "en": "Sichuan Association of Higher Education", "zh": "四川省高等教育学会" }, "title": { "en": "An integrated learning platform built on the MOOP teaching approach", "zh": "基于MOOP教学理念建立学科融合学习平台的实践研究" } }
+  ],
+  "teaching": [
+    { "years": "2018–2024", "course": { "en": "FinTech", "zh": "金融科技" }, "school": { "en": "School of Finance", "zh": "金融学院" } },
+    { "years": "2024", "course": { "en": "Cloud Computing", "zh": "云计算" }, "school": { "en": "School of Computing and Artificial Intelligence", "zh": "计算机与人工智能学院" } }
+  ],
+  "mentoring": {
+    "awards": [
+      { "level": "national", "en": "1st Prize, National College Students' E-Commerce \"Innovation, Creativity & Entrepreneurship\" Challenge", "zh": "全国大学生电子商务“创新、创意及创业”挑战赛 国赛一等奖" },
+      { "level": "national", "en": "2nd Prize, SAS China University Data Analytics Competition", "zh": "SAS 中国高校数据分析大赛 二等奖" },
+      { "level": "national", "en": "2nd Prize, Citi Cup Financial Innovation Application Competition", "zh": "“花旗杯”金融创新应用大赛 二等奖" },
+      { "level": "national", "en": "3rd Prize, China Collegiate Computing Contest", "zh": "中国大学生计算机设计大赛 三等奖" },
+      { "level": "provincial", "en": "Multiple 1st and 2nd Prizes, Sichuan FinTech Modeling Competition", "zh": "四川省金融科技建模大赛 一、二等奖多项" },
+      { "level": "provincial", "en": "2nd Prize (Sichuan), National Statistical Modeling Competition", "zh": "全国大学生统计建模大赛四川赛区 二等奖" }
+    ],
+    "founded": [
+      { "en": "Founded the Sichuan FinTech Modeling Competition", "zh": "创办四川省金融科技建模大赛" },
+      { "en": "Founded the SWUFE Digital Notes Competition", "zh": "创办校数字笔记大赛" },
+      { "en": "Founded \"SWUFE8\", a fast-track data science learning program", "zh": "创办“SWUFE8”快速数据科学学习活动" },
+      { "en": "Technical lead, Chengdu 80 FinTech Product Design Competition", "zh": "历届成都80金融科技产品设计大赛技术负责人" }
+    ]
+  },
+  "timeline": [
+    { "when": "2006 –", "en": "Senior Experimentalist, Economics & Management Experimental Teaching Center, SWUFE", "zh": "西南财经大学经济管理实验教学中心，高级实验师" },
+    { "when": "2011 – 2013", "en": "MEM, Financial Engineering Project Management, SWUFE", "zh": "西南财经大学 金融工程项目管理（MEM）硕士" },
+    { "when": "2001 – 2005", "en": "B.Econ., Economics, SWUFE", "zh": "西南财经大学 经济学学士" }
+  ],
+  "writing": [
+    { "date": "2026-12-07", "title": "当AI“爆胎”时：多智能体系统如何靠“状态感知”在云端保持推理不崩？", "url": "https://blog.chunlin.ch/posts/2026-12-07-llm-agent/", "track": { "en": "LLMs & agents", "zh": "LLM 与智能体" } },
+    { "date": "2026-12-03", "title": "AI能写出“正确”的题，但懂“教学”吗？", "url": "https://blog.chunlin.ch/posts/2026-12-03-higher-ed/", "track": { "en": "Higher ed", "zh": "高等教育" } },
+    { "date": "2026-11-26", "title": "好用的不等于爱用的：为什么学生宁愿看PDF，也不愿和AI聊天？", "url": "https://blog.chunlin.ch/posts/2026-11-26-higher-ed/", "track": { "en": "Higher ed", "zh": "高等教育" } }
+  ],
+  "interests": [
+    { "id": "travel", "label": { "en": "Travel & photography", "zh": "旅行与摄影" }, "url": "/travel", "hint": "gallery" },
+    { "id": "history", "label": { "en": "History & field notes", "zh": "历史与人文寻访" }, "url": "https://eu.chunlin.ch/", "hint": "eu.chunlin.ch" },
+    { "id": "baseball", "label": { "en": "Baseball — pitcher", "zh": "棒球 · 投手" }, "url": "https://www.xiaohongshu.com/user/profile/62d1a1da000000001501fd57", "hint": "xiaohongshu" }
+  ]
+}
