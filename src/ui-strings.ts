@@ -4,7 +4,7 @@ export const UI = {
     projects: { en: 'projects', zh: '项目' },
     publications: { en: 'papers', zh: '论文' },
     teaching: { en: 'teaching', zh: '教学' },
-    writing: { en: 'writing', zh: '写作' },
+    log: { en: 'log', zh: '动态' },
     contact: { en: 'contact', zh: '联系' },
   },
   heading: {
@@ -17,7 +17,7 @@ export const UI = {
     awards: { en: 'Students I mentored won', zh: '指导学生获奖' },
     founded: { en: 'Founded & organised', zh: '创办与组织' },
     timeline: { en: 'Timeline', zh: '经历' },
-    writing: { en: 'Writing', zh: '写作' },
+    log: { en: 'Log', zh: '动态' },
     interests: { en: 'Off the clock', zh: '工作之外' },
     contact: { en: 'Contact', zh: '联系' },
   },
@@ -30,6 +30,7 @@ export const UI = {
     zh: '最快的联系方式是邮件。关于大模型应用、科研工具和实验教学的来信，我都会看。',
   },
   agents: { en: 'For agents', zh: '给 Agent' },
+  agentsLine: { en: 'Prefer a terminal, or sending an agent? Same facts, three doors:', zh: '习惯终端，或者想让 agent 来读？同一份资料，三个入口：' },
   keys: { en: 'press / for commands · 1–6 to jump', zh: '按 / 打开命令行 · 数字 1–6 跳转' },
   updated: { en: 'updated', zh: '更新于' },
 } satisfies Record<string, unknown>;

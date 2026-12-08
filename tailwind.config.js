@@ -5,16 +5,16 @@ export default {
     extend: {
       colors: {
         // Refined terminal palette: near-black, one cool accent, one warm prompt colour.
-        bg: "#0B0B0D",
-        surface: "#141417",
-        raised: "#1B1B1F",
-        text: "#E8E8EC",
-        muted: "#8E8E98",
-        faint: "#5A5A63",
-        border: "#26262B",
-        primary: "#5EEAD4",
-        secondary: "#F5B971",
-        accent: "#A78BFA",
+        bg: "rgb(var(--c-bg) / <alpha-value>)",
+        surface: "rgb(var(--c-surface) / <alpha-value>)",
+        raised: "rgb(var(--c-raised) / <alpha-value>)",
+        text: "rgb(var(--c-text) / <alpha-value>)",
+        muted: "rgb(var(--c-muted) / <alpha-value>)",
+        faint: "rgb(var(--c-faint) / <alpha-value>)",
+        border: "rgb(var(--c-border) / <alpha-value>)",
+        primary: "rgb(var(--c-primary) / <alpha-value>)",
+        secondary: "rgb(var(--c-secondary) / <alpha-value>)",
+        accent: "rgb(var(--c-accent) / <alpha-value>)",
       },
       fontFamily: {
         sans: ['"Inter"', '"PingFang SC"', '"Hiragino Sans GB"', '"Noto Sans SC"', '"Microsoft YaHei"', 'sans-serif'],

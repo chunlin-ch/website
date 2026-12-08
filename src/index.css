@@ -3,6 +3,26 @@
 @tailwind utilities;
 
 @layer base {
+  /* Colour themes: `theme default|amber|green` in the command line. Values are RGB channels. */
+  :root {
+    --c-bg: 11 11 13; --c-surface: 20 20 23; --c-raised: 27 27 31; --c-text: 232 232 236; --c-muted: 142 142 152;
+    --c-faint: 90 90 99; --c-border: 38 38 43; --c-primary: 94 234 212; --c-secondary: 245 185 113; --c-accent: 167 139 250;
+  }
+  :root[data-theme='amber'] {
+    --c-bg: 16 11 4; --c-surface: 26 18 7; --c-raised: 34 24 10; --c-text: 255 204 128; --c-muted: 204 146 64;
+    --c-faint: 128 88 36; --c-border: 60 41 16; --c-primary: 255 176 0; --c-secondary: 255 220 150; --c-accent: 255 140 66;
+  }
+  :root[data-theme='green'] {
+    --c-bg: 4 12 6; --c-surface: 8 20 11; --c-raised: 12 28 16; --c-text: 178 255 196; --c-muted: 96 196 126;
+    --c-faint: 52 112 72; --c-border: 22 52 31; --c-primary: 64 255 112; --c-secondary: 190 255 160; --c-accent: 120 220 255;
+  }
+  :root[data-theme='amber'] body, :root[data-theme='green'] body { text-shadow: 0 0 6px rgb(var(--c-primary) / 0.18); }
+  :root[data-theme='amber'] body::after, :root[data-theme='green'] body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 140px rgb(0 0 0 / 0.55);
+  }
+
   body {
     @apply bg-bg text-text antialiased;
     font-feature-settings: "cv11", "ss01";
@@ -11,12 +31,12 @@
   /* Smooth scrolling for anchor links */
   html {
     scroll-behavior: smooth;
-    background: #0B0B0D;
+    background: rgb(var(--c-bg));
     color-scheme: dark;
   }
 
   :focus-visible {
-    outline: 2px solid #5EEAD4;
+    outline: 2px solid rgb(var(--c-primary));
     outline-offset: 2px;
     border-radius: 2px;
   }

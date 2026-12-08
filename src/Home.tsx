@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Check, Copy, Github, Mail } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowUpRight, Check, Copy, Github, Link2, Mail } from 'lucide-react';
 import profile from './content/profile.json';
 import { useLang } from './i18n';
 import { UI } from './ui-strings';
+import Terminal, { SECTIONS } from './term/Terminal';
+import StatusBar from './term/StatusBar';
+import Boot from './term/Boot';
+import { shortHash } from './term/hash';
+import { useNow } from './term/useNow';
 
-type SectionId = 'research' | 'projects' | 'publications' | 'teaching' | 'writing' | 'contact';
-const SECTIONS: SectionId[] = ['research', 'projects', 'publications', 'teaching', 'writing', 'contact'];
 
 const STATUS_STYLE: Record<string, string> = {
   live: 'text-primary border-primary/30 bg-primary/5',
@@ -155,7 +158,7 @@ function Research() {
   );
 }
 
-function Projects() {
+function Projects({ focus }: { focus?: string }) {
   const { t } = useLang();
   return (
     <ul className="grid gap-3 md:grid-cols-2">
@@ -165,14 +168,15 @@ function Projects() {
             <div className="flex items-center gap-3">
               <h3 className="font-mono text-[15px] font-semibold text-text group-hover:text-primary">{p.name}</h3>
               <span className={`rounded border px-1.5 py-px font-mono text-[11px] uppercase tracking-wide ${STATUS_STYLE[p.status] ?? STATUS_STYLE.public}`}>{p.status}</span>
-              {p.url && <ArrowUpRight size={15} className="ml-auto text-faint transition-colors group-hover:text-primary" aria-hidden="true" />}
+              {p.url && <ArrowUpRight size={15} className="ml-auto mr-7 text-faint transition-colors group-hover:text-primary" aria-hidden="true" />}
             </div>
             <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{t(p.desc)}</p>
             {p.url && <p className="mt-3 font-mono text-xs text-faint">{p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>}
           </>
         );
         return (
-          <li key={p.id}>
+          <li key={p.id} id={`p-${p.id}`} className={`relative scroll-mt-28 rounded-lg ${focus === p.id ? 'ring-1 ring-primary/60' : ''}`}>
+            <ShareButton id={p.id} />
             {p.url ? (
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block h-full rounded-lg border border-border p-5 transition-colors hover:border-primary/40 hover:bg-surface">
                 {body}
@@ -184,6 +188,22 @@ function Projects() {
         );
       })}
     </ul>
+  );
+}
+
+function ShareButton({ id }: { id: string }) {
+  const { lang } = useLang();
+  const [done, setDone] = useState(false);
+  const url = `https://chunlin.ch/p/${id}${lang === 'zh' ? '?lang=zh' : ''}`;
+  return (
+    <button
+      onClick={() => navigator.clipboard?.writeText(url).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); })}
+      className="absolute right-4 top-5 z-10 text-faint transition-colors hover:text-primary"
+      aria-label={lang === 'zh' ? '复制分享链接' : 'Copy share link'}
+      title={url}
+    >
+      {done ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
+    </button>
   );
 }
 
@@ -300,22 +320,59 @@ function Teaching() {
   );
 }
 
-function Writing() {
-  const { t } = useLang();
+type LogEntry = { date: string; tag: string; text: string; url: string; zhText?: boolean };
+const TAG_STYLE: Record<string, string> = { site: 'text-accent', 'llm-agents': 'text-primary', 'higher-ed': 'text-secondary' };
+
+function Log() {
+  const { t, lang } = useLang();
   const navigate = useNavigate();
+  const now = useNow();
+  const [tag, setTag] = useState('all');
+  const entries = useMemo(() => {
+    const trackTag = (s: string) => (/higher/i.test(s) ? 'higher-ed' : 'llm-agents');
+    const posts = [...(now?.posts ?? []), ...profile.writing].map((w) => ({
+      date: w.date, url: w.url, text: w.title, zhText: true,
+      tag: trackTag('track' in w ? (w as { track: { en: string } }).track.en : w.url),
+    }));
+    const notes = profile.log.map((n) => ({ date: n.date, tag: n.tag, text: t(n.msg), url: n.url }));
+    const seen = new Set<string>();
+    return [...notes, ...posts]
+      .filter((e) => { const k = e.url || e.text; if (seen.has(k)) return false; seen.add(k); return true; })
+      .sort((a, b) => b.date.localeCompare(a.date)) as LogEntry[];
+  }, [now, t]);
+  const tags = ['all', ...Array.from(new Set(entries.map((e) => e.tag)))];
+  const shown = entries.filter((e) => tag === 'all' || e.tag === tag).slice(0, 8);
+
   return (
     <>
-      <ul className="divide-y divide-border border-y border-border">
-        {profile.writing.map((w) => (
-          <li key={w.url}>
-            <a href={w.url} target="_blank" rel="noopener noreferrer" className="group grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[6.5rem_1fr_auto]">
-              <span className="font-mono text-xs leading-6 text-faint tabular-nums">{w.date}</span>
-              <span className="leading-6 text-text/90 group-hover:text-primary" lang="zh-CN">{w.title}</span>
-              <span className="font-mono text-xs leading-6 text-muted">{t(w.track)}</span>
-            </a>
-          </li>
+      <div role="group" aria-label="Filter" className="mb-4 flex flex-wrap gap-2 font-mono text-xs">
+        {tags.map((g) => (
+          <button key={g} onClick={() => setTag(g)} aria-pressed={tag === g}
+            className={`rounded border px-2 py-0.5 transition-colors ${tag === g ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border text-muted hover:text-text'}`}>
+            {g === 'all' ? (lang === 'zh' ? '全部' : 'all') : g}
+          </button>
         ))}
-      </ul>
+      </div>
+      <ol className="divide-y divide-border border-y border-border font-mono text-[13px]">
+        {shown.map((e) => {
+          const body = (
+            <>
+              <span className="text-secondary/90">{shortHash(e.url || e.text)}</span>
+              <span className="text-faint tabular-nums">{e.date}</span>
+              <span className="min-w-0">
+                <span className={`mr-2 ${TAG_STYLE[e.tag] ?? 'text-muted'}`}>({e.tag})</span>
+                <span className="font-sans text-[15px] text-text/90 group-hover:text-primary" lang={e.zhText ? 'zh-CN' : undefined}>{e.text}</span>
+              </span>
+            </>
+          );
+          const cls = 'group grid grid-cols-[4.5rem_6.5rem_1fr] items-baseline gap-x-3 py-3 max-sm:grid-cols-[4.5rem_1fr] max-sm:[&>*:nth-child(3)]:col-span-2';
+          return (
+            <li key={e.url || e.text}>
+              {e.url ? <a href={e.url} target="_blank" rel="noopener noreferrer" className={cls}>{body}</a> : <div className={cls}>{body}</div>}
+            </li>
+          );
+        })}
+      </ol>
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px]">
         <a href="https://blog.chunlin.ch/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
           {t(UI.allPosts)} <ArrowUpRight size={13} aria-hidden="true" />
@@ -334,6 +391,7 @@ function Writing() {
           </li>
         ))}
       </ul>
+      <p className="mt-3 font-mono text-xs text-faint">{lang === 'zh' ? '彩蛋：按 / 输入 pitch 投一个打席，或 globe 看看我去过哪儿。' : 'Easter eggs: press / and type pitch to take the mound, or globe to see where I\'ve been.'}</p>
     </>
   );
 }
@@ -352,80 +410,14 @@ function Contact() {
           <Github size={14} aria-hidden="true" /> github.com/chunlin-ch
         </a>
       </div>
-    </div>
-  );
-}
-
-/* ───────────────────────── command line ───────────────────────── */
-
-function CommandLine({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
-  const { setLang, lang } = useLang();
-  const navigate = useNavigate();
-  const [value, setValue] = useState('');
-  const [out, setOut] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (open) setTimeout(() => input.current?.focus(), 0);
-  }, [open]);
-  const hint = lang === 'zh' ? '输入 help 查看命令' : 'type help for commands';
-
-  const run = useCallback((raw: string) => {
-    const [cmd, ...args] = raw.trim().toLowerCase().split(/\s+/);
-    const arg = args.join(' ');
-    const jump = (id: string) => { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); setOpen(false); };
-    const alias: Record<string, string> = { papers: 'publications', pubs: 'publications', blog: 'writing', mail: 'contact' };
-    if (!cmd) return;
-    if (cmd === 'help' || cmd === 'ls') {
-      setOut('cd <research|projects|papers|teaching|writing|contact> · open <paperdaily|blog|fieldnotes|github> · lang <en|zh> · mail · llms · top');
-    } else if (cmd === 'cd' || SECTIONS.includes(cmd as SectionId) || alias[cmd]) {
-      const target = cmd === 'cd' ? (alias[arg] ?? arg) : (alias[cmd] ?? cmd);
-      if (target === 'contact' && cmd === 'mail') { window.location.href = `mailto:${profile.email}`; setOpen(false); return; }
-      if (SECTIONS.includes(target as SectionId)) jump(target); else setOut(`cd: no such section: ${arg}`);
-    } else if (cmd === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' }); setOpen(false);
-    } else if (cmd === 'lang') {
-      if (arg === 'en' || arg === 'zh') { setLang(arg); setOpen(false); } else setOut('lang: en | zh');
-    } else if (cmd === 'open') {
-      const urls: Record<string, string> = { paperdaily: 'https://paperdaily.org/', blog: 'https://blog.chunlin.ch/', fieldnotes: 'https://eu.chunlin.ch/', github: 'https://github.com/chunlin-ch', travel: '/travel' };
-      const u = urls[arg];
-      if (!u) setOut(`open: unknown target: ${arg}`);
-      else if (u.startsWith('/')) { navigate(u); setOpen(false); }
-      else { window.open(u, '_blank', 'noopener,noreferrer'); setOpen(false); }
-    } else if (cmd === 'llms' || cmd === 'cat') {
-      window.open('/llms.txt', '_blank'); setOpen(false);
-    } else if (cmd === 'sudo') {
-      setOut('nice try.');
-    } else {
-      setOut(`command not found: ${cmd}`);
-    }
-  }, [navigate, setLang, setOpen]);
-
-  if (!open) return null;
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/30 bg-raised/95 backdrop-blur-md" role="dialog" aria-label="Command line">
-      <form
-        className="mx-auto max-w-5xl px-5 py-3 font-mono text-[13px] sm:px-8"
-        onSubmit={(e) => { e.preventDefault(); run(value); setValue(''); }}
-      >
-        <p className="mb-1.5 truncate text-xs text-muted">{out || hint}</p>
-        <label className="flex items-center gap-2">
-          <span className="text-secondary">chunlin@ch:~$</span>
-          <input
-            ref={input}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
-            className="flex-1 bg-transparent text-text caret-primary outline-none placeholder:text-faint"
-            placeholder="help"
-            aria-label="Command"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <span className="text-[11px] text-faint">esc</span>
-        </label>
-      </form>
+      <div className="mt-8 border-t border-border pt-6">
+        <p className="text-muted"><span className="text-secondary">#</span> {t(UI.agentsLine)}</p>
+        <div className="mt-3 space-y-1.5 overflow-x-auto whitespace-nowrap text-text/90">
+          <p><span className="text-faint">$</span> curl chunlin.ch</p>
+          <p><span className="text-faint">$</span> curl "chunlin.ch/api/ask?q=PaperDaily"</p>
+          <p><span className="text-faint">$</span> claude mcp add --transport http chunlin https://chunlin.ch/mcp</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -434,7 +426,9 @@ function CommandLine({ open, setOpen }: { open: boolean; setOpen: (v: boolean) =
 
 export default function Home() {
   const { t } = useLang();
+  const { id: focus } = useParams();
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [boot, setBoot] = useState(0);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -448,19 +442,25 @@ export default function Home() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    if (focus) setTimeout(() => document.getElementById(`p-${focus}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+  }, [focus]);
+
   const titles = UI.heading;
   return (
     <div className="min-h-screen bg-bg text-text selection:bg-primary/30 selection:text-text">
+      <Boot key={boot} replay={boot > 0} />
       <a href="#research" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-14 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-1 focus:text-bg">Skip to content</a>
       <TopBar onCommand={() => setCmdOpen(true)} />
+      <StatusBar />
       <main className="mx-auto max-w-5xl px-5 sm:px-8">
         <Hero />
         <div className="space-y-16 pb-16 md:space-y-20">
           <Section id="research" index={1} cmd="cat research.md" title={t(titles.research)}><Research /></Section>
-          <Section id="projects" index={2} cmd="ls ~/projects" title={t(titles.projects)}><Projects /></Section>
+          <Section id="projects" index={2} cmd="ls ~/projects" title={t(titles.projects)}><Projects focus={focus} /></Section>
           <Section id="publications" index={3} cmd="cat papers.bib" title={t(titles.publications)}><Publications /></Section>
           <Section id="teaching" index={4} cmd="history" title={t(titles.teaching)}><Teaching /></Section>
-          <Section id="writing" index={5} cmd="tail -n 3 ~/blog" title={t(titles.writing)}><Writing /></Section>
+          <Section id="log" index={5} cmd="git log --oneline" title={t(titles.log)}><Log /></Section>
           <Section id="contact" index={6} cmd="mail" title={t(titles.contact)}><Contact /></Section>
         </div>
       </main>
@@ -471,13 +471,13 @@ export default function Home() {
             <span className="text-muted">{t(UI.agents)}:</span>
             <a href="/llms.txt" className="hover:text-primary">/llms.txt</a>
             <a href="/index.md" className="hover:text-primary">/index.md</a>
-            <a href="/zh/index.md" className="hover:text-primary">/zh/index.md</a>
             <a href="/profile.json" className="hover:text-primary">/profile.json</a>
+            <a href="/mcp" className="hover:text-primary">/mcp</a>
           </p>
           <p className="hidden whitespace-nowrap md:ml-auto md:block">{t(UI.keys)}</p>
         </div>
       </footer>
-      <CommandLine open={cmdOpen} setOpen={setCmdOpen} />
+      <Terminal open={cmdOpen} setOpen={setCmdOpen} onBoot={() => setBoot((b) => b + 1)} />
     </div>
   );
 }
