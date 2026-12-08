@@ -13,6 +13,7 @@ const pick = (v: Bi | string, lang: Lang) => (typeof v === 'string' ? v : v[lang
 const SITE = profile.site;
 
 export { profile };
+export const githubUrl = profile.links.find(({ id }) => id === 'github')?.url;
 
 export function buildDocs(lang: Lang): Doc[] {
   const p = profile;
@@ -26,6 +27,7 @@ export function buildDocs(lang: Lang): Doc[] {
     text: `${t(p.role)}. ${t(p.location)}. ${t(p.tagline)} ${t(p.bio)} Email: ${p.email}.`,
     url: at('top'),
   });
+  if (githubUrl) docs.push({ id: 'contact/github', kind: 'contact', title: 'GitHub', text: githubUrl, url: githubUrl });
   for (const r of p.research) docs.push({ id: `research/${r.id}`, kind: 'research', title: t(r.title), text: `${t(r.desc)} ${r.tags.join(', ')}`, url: at('research') });
   for (const x of p.projects) docs.push({ id: `project/${x.id}`, kind: 'project', title: x.name, text: `${t(x.desc)} (${x.status})`, url: x.url || at('projects') });
   p.publications.forEach((x, i) => {

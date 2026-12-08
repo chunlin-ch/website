@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent,
 import { Link, useParams } from 'react-router-dom';
 import { ArrowUpRight, Check, Copy, Github, Link2, Mail } from 'lucide-react';
 import logoIcon from './assets/logo-icon.svg';
-import profile from './content/profile.json';
+import { githubUrl, profile } from '../shared/profile-index';
 import { useLang } from './i18n';
 import { UI } from './ui-strings';
 import Terminal, { SECTIONS } from './term/Terminal';
@@ -134,9 +134,11 @@ function Hero() {
         <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded border border-primary/40 bg-primary/10 px-3 py-1.5 text-primary transition-colors hover:bg-primary/20">
           <Mail size={14} aria-hidden="true" /> {profile.email}
         </a>
-        <a href="https://github.com/chunlin-ch" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted transition-colors hover:border-text/30 hover:text-text">
-          <Github size={14} aria-hidden="true" /> chunlin-ch
-        </a>
+        {githubUrl && (
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted transition-colors hover:border-text/30 hover:text-text">
+            <Github size={14} aria-hidden="true" /> {new URL(githubUrl).pathname.slice(1)}
+          </a>
+        )}
         <a href="https://blog.chunlin.ch/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted transition-colors hover:border-text/30 hover:text-text">
           blog <ArrowUpRight size={13} aria-hidden="true" />
         </a>
@@ -428,9 +430,11 @@ function Contact() {
         <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded border border-primary/40 bg-primary/10 px-3 py-1.5 text-primary hover:bg-primary/20">
           <Mail size={14} aria-hidden="true" /> {profile.email}
         </a>
-        <a href="https://github.com/chunlin-ch" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted hover:text-text">
-          <Github size={14} aria-hidden="true" /> github.com/chunlin-ch
-        </a>
+        {githubUrl && (
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded border border-border px-3 py-1.5 text-muted hover:text-text">
+            <Github size={14} aria-hidden="true" /> {githubUrl.replace('https://', '')}
+          </a>
+        )}
       </div>
       <div className="mt-8 border-t border-border pt-6">
         <p className="text-muted"><span className="text-secondary">#</span> {t(UI.agentsLine)}</p>

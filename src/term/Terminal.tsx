@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import profile from '../content/profile.json';
+import { githubUrl, profile } from '../../shared/profile-index';
 import { useLang } from '../i18n';
 import { applyTheme, THEMES, type Theme } from './theme';
 import { newAtBat, parsePitch, pitchHelp, throwPitch, drawZone, type AtBat } from './pitch';
@@ -13,7 +13,7 @@ type AskReply = { answer: string; sources: AskSource[]; mode: string };
 
 export const SECTIONS = ['research', 'projects', 'publications', 'teaching', 'log', 'contact'] as const;
 const ALIAS: Record<string, string> = { papers: 'publications', pubs: 'publications', writing: 'log', blog: 'log', now: 'log', mail: 'contact' };
-const OPEN: Record<string, string> = { paperdaily: 'https://paperdaily.org/', blog: 'https://blog.chunlin.ch/', fieldnotes: 'https://eu.chunlin.ch/', github: 'https://github.com/chunlin-ch', travel: '/travel', llms: '/llms.txt', mcp: '/mcp' };
+const OPEN: Partial<Record<string, string>> = { paperdaily: 'https://paperdaily.org/', blog: 'https://blog.chunlin.ch/', fieldnotes: 'https://eu.chunlin.ch/', github: githubUrl, travel: '/travel', llms: '/llms.txt', mcp: '/mcp' };
 const looksLikeQuestion = (s: string) => /[?？]$/.test(s) || /^(what|who|how|why|when|where|does|did|is|are|can|which|tell)\b/i.test(s) || /[\u3400-\u9fff]{4,}/.test(s);
 
 function Cited({ text, sources }: { text: string; sources: AskSource[] }) {

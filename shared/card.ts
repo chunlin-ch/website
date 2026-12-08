@@ -1,5 +1,5 @@
 // `curl chunlin.ch` → a colour business card for the terminal.
-import { profile, type Lang } from './profile-index';
+import { githubUrl, profile, type Lang } from './profile-index';
 
 const ESC = '\x1b[';
 const rgb = (r: number, g: number, b: number) => `${ESC}38;2;${r};${g};${b}m`;
@@ -60,7 +60,7 @@ export function renderCard(lang: Lang = 'en', color = true): string {
   row();
   row(`${c('amber')}${lang === 'zh' ? '联系' : 'contact'}${c('reset')}`);
   row(`  ${c('faint')}mail${c('reset')}    ${c('teal')}${p.email}${c('reset')}`);
-  row(`  ${c('faint')}github${c('reset')}  ${c('text')}github.com/chunlin-ch${c('reset')}`);
+  if (githubUrl) row(`  ${c('faint')}github${c('reset')}  ${c('text')}${githubUrl.replace('https://', '')}${c('reset')}`);
   row(`  ${c('faint')}web${c('reset')}     ${c('text')}chunlin.ch${c('reset')}`);
   row();
   row(`${c('amber')}${lang === 'zh' ? '试试' : 'try'}${c('reset')}`);

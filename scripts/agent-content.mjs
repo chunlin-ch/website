@@ -47,7 +47,10 @@ export function renderMarkdown(p, lang = 'en') {
   L.push(`- All posts: https://blog.chunlin.ch/ · RSS: https://blog.chunlin.ch/rss.xml`);
   L.push('', `## ${H.interests}`, '');
   for (const i of p.interests) L.push(`- [${t(i.label)}](${i.url.startsWith('/') ? p.site + i.url : i.url})`);
-  L.push('', `## ${H.contact}`, '', `- ${p.email}`, `- https://github.com/chunlin-ch`, '');
+  L.push('', `## ${H.contact}`, '', `- ${p.email}`);
+  const github = p.links.find(({ id }) => id === 'github');
+  if (github) L.push(`- ${github.url}`);
+  L.push('');
   return L.join('\n');
 }
 
@@ -108,7 +111,7 @@ export function renderJsonLd(p) {
       alumniOf: { '@type': 'CollegeOrUniversity', name: 'Southwestern University of Finance and Economics' },
       address: { '@type': 'PostalAddress', addressLocality: 'Chengdu', addressCountry: 'CN' },
       knowsAbout: p.focus,
-      sameAs: ['https://github.com/chunlin-ch', 'https://blog.chunlin.ch/'],
+      sameAs: p.links.filter(({ id }) => id === 'github' || id === 'blog').map(({ url }) => url),
       subjectOf: p.publications.map((x) => ({
         '@type': 'ScholarlyArticle',
         headline: x.title,
@@ -125,10 +128,11 @@ export function renderJsonLd(p) {
 // Semantic, JS-free HTML of the homepage. React replaces it on load; crawlers and agents read it as-is.
 export function renderStaticHtml(p) {
   const li = (arr) => arr.map((s) => `<li>${s}</li>`).join('');
+  const github = p.links.find(({ id }) => id === 'github');
   return `<main id="prerender" class="prerender">
 <header><h1>${esc(p.name.en)} <span lang="zh-CN">${esc(p.name.zh)}</span></h1>
 <p>${esc(p.role.en)} · ${esc(p.location.en)}</p><p>${esc(p.tagline.en)}</p><p>${esc(p.bio.en)}</p>
-<p><a href="mailto:${p.email}">${p.email}</a> · <a href="https://github.com/chunlin-ch">GitHub</a> · <a href="/index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a></p></header>
+<p><a href="mailto:${p.email}">${p.email}</a>${github ? ` · <a href="${esc(github.url)}">GitHub</a>` : ''} · <a href="/index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a></p></header>
 <section id="research"><h2>Research</h2><ul>${li(p.research.map((r) => `<strong>${esc(r.title.en)}</strong> — ${esc(r.desc.en)}`))}</ul></section>
 <section id="projects"><h2>Projects</h2><ul>${li(p.projects.map((x) => `${x.url ? `<a href="${x.url}">${esc(x.name)}</a>` : esc(x.name)} (${x.status}) — ${esc(x.desc.en)}`))}</ul></section>
 <section id="publications"><h2>Publications</h2><ol>${li(p.publications.map((x) => `${esc(x.authors)} (${x.year}). ${doiUrl(x) ? `<a href="${doiUrl(x)}">${esc(x.title)}</a>` : esc(x.title)}. <em>${esc(x.venue)}</em>.`))}</ol></section>
