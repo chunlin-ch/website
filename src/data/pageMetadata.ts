@@ -2,8 +2,8 @@ export const siteOrigin = 'https://chunlin.ch';
 
 export const pageMetadata = {
     '/': {
-        title: '陈春林 · Chunlin Chen',
-        description: '陈春林，西南财经大学高级实验师。这里有知新 PaperDaily、研究与论文、实验教学实践和《西欧现场志》。',
+        title: 'Chen Chunlin 陈春林 — AI research tools, LLM applications, FinTech teaching',
+        description: 'Chen Chunlin (陈春林), Senior Experimentalist at SWUFE, Chengdu. LLM applications, Data Capsules, AI teaching labs. Builder of PaperDaily.',
     },
     '/research/': {
         title: '研究与论文 · 陈春林',
@@ -21,10 +21,11 @@ export const pageMetadata = {
 
 export function getPageMetadata(pathname: string) {
     const path = pathname.replace(/\/?$/, '/') as keyof typeof pageMetadata;
+    if (!Object.hasOwn(pageMetadata, path)) return;
     const canonical = new URL(siteOrigin);
     canonical.pathname = path;
     return {
-        ...(pageMetadata[path] ?? pageMetadata['/']),
+        ...pageMetadata[path],
         canonical: canonical.href,
     };
 }
